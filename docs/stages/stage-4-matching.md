@@ -14,7 +14,7 @@ Build scoring first. It needs no decisions about effects, it runs on sequences t
 | Script | Already produces | Gap against the theory |
 | --- | --- | --- |
 | `code/review_lights.py` | Per family and frame, from a rendered `.fseq`: brightness, rise, change, lit share, jump share, mean color | Close to the display state. Needs luminance weighting, and change separated from level |
-| `code/fullness.py` | Musical against visual fullness, jump counts | Visual fullness is already half brightness and half lit share, as T1 defines it. Needs weighting by display share in place of pixel count |
+| `code/fullness.py` | Musical against visual fullness, jump counts | Visual fullness is already half brightness and half lit share, as T1 defines it. Needs weighting by display share in place of pixel count, and concordance in place of rank correlation |
 | `code/review_audio.py` | Timing lag, dark and frozen passages, scale, dynamics, casting gaps | Good diagnostics. Not expressed as the theory's terms |
 
 ## Mode 1: score
@@ -40,8 +40,8 @@ One diagnostic is stored beside it and feeds no cost term: **coherence**, the sh
 
 Compute T1, T2, and T3 as written in stage 1. Each also reports its worst passages:
 
-- **T1, fullness.** Every phrase where fullness in the music and in the lights move in opposite directions. Level and lit area only.
-- **T2, impact matching.** Two lists. Unexplained: the moments where the lights moved most beyond the music, with time and family. Missed: the moments where the music moved most beyond the lights.
+- **T1, fullness.** Scored by concordance, so the overall amount counts as well as the shape. Reports the mean gap between visual and musical fullness (too dim or too full overall), and every phrase where the two move in opposite directions. Level and lit area only.
+- **T2, impact matching.** Visual impact is measured as a share of everything the display could do at once, not ranked against itself. Musical impact comes from `song.json`, across level, activity, timbre, and harmony. Two lists. Unexplained: the moments where the lights moved most beyond the music, with time and family. Missed: the moments where the music moved most beyond the lights.
 - **T3, returns.** The return pairs with the largest gap between how different they sound and how different they look.
 
 Plan-declared departures (anticipation, holding back, meaning over loudness) are read from an optional `exceptions` list of time windows and left out of T1.
@@ -66,7 +66,7 @@ Every term, per section and for the whole song. Every stack with its fractions a
 Per section:
 
 - **The stacks.** For each family, the layers it carries and the fraction each takes. The largest fraction is the highlight.
-- **The palette index,** from the key area.
+- **The palette index,** from the section's musical distance from home.
 - **The returns.** Which earlier section this one repeats, and how much it may differ.
 
 Per phrase, for each family, targets in display-state terms:
@@ -88,7 +88,7 @@ Scoring a build against its plan adds one check to mode 1: achieved against targ
 ### Method
 
 1. Per section, list the cast layers and the bed.
-2. Choose the stacks: for every family, the layers it carries and their fractions, to minimize the summed casting cost. Each layer's cast share should come close to its prominence.
+2. Choose the stacks: for every family, the layers it carries and their fractions, to minimize the summed casting cost. Each layer's cast share should come close to its prominence times the section's fullness. In a sparse section most of the display is left uncast.
 3. Cast the bed like any other layer. It usually lands as background across many families, the largest included.
 4. The search is small: at most four layers plus the bed, and usually under a dozen families. Start greedy from the highest-prominence layer and improve by moving fractions between families.
 5. Derive palette indices, clocks, phrase targets, and event responses.
@@ -100,7 +100,7 @@ Stage 1 settles how casts change between sections (axioms L2, O4, and T2).
 - **A prop is not vacated when its highlight leaves.** It drops to its background.
 - **A change of lead is a section boundary,** so every handoff has a musical cause.
 - **A recast is a visual change.** T2 scores it. It costs nothing where the music changes and is penalized where the music does not.
-- **What is lit follows what is sounding.** A lone instrument with no bed lights only its own props.
+- **What is lit follows what is sounding.** Cast shares sum to the section's fullness, not to 1. A lone instrument with no bed lights only its own props.
 - **Returns bring their cast back.** T3 scores a returning section against its earlier look.
 
 No separate persistence rule is implemented.
@@ -110,6 +110,7 @@ No separate persistence rule is implemented.
 - **Propose mode does not place effects.** No effect names, no shaders, no settings strings.
 - **Targets are ranges per phrase.** Not envelopes per frame.
 - **A family usually carries more than one layer.** A cast that gives every family exactly one layer is almost always wrong.
+- **A cast does not have to use the whole display.** Leaving props uncast in a sparse section is correct, not a gap to fill.
 - **Scoring measures the render, not the effect list.** As in playbook Part 6.
 - **A low cost is not approval.** The summary should say "no flags", never "good".
 - **Costs are comparable within a song and a display.** They are not yet comparable between songs.
@@ -123,12 +124,15 @@ No separate persistence rule is implemented.
 4. **Missed change.** A render that holds still through the loudest arrival in the song. The missed half of T2 names that moment as its worst.
 5. **Stop and swell.** A render that runs busy motion, then stops dead and swells on a big musical arrival. T2 scores it as a match, and T1 does not score it as a drop.
 6. **Handoff.** Vocals give way to a solo while the bed keeps playing. A render where the vocal's prop falls to background scores lower cost than one where it goes fully dark.
-7. **Return.** A render whose second chorus copies the first scores near zero on T3. One with an unrelated second chorus scores high.
-8. **Version pairs.** On the repository's worked examples, the approved version scores lower on the tracking cost than the version it replaced, in a clear majority of pairs. This is also the T1 falsification test.
-9. **Propose then score.** A plan from propose mode, scored as a declared cast, has a casting cost no higher than the same sections with two families swapped.
-10. The same inputs give the same files, byte for byte.
+7. **Handoff at equal loudness.** The same handoff with the two leads matched in loudness. The recast is not listed as unexplained.
+8. **Timid and frantic.** Three renders of one song with identical timing: one matched, one at 30% of the matched amounts, one at three times the matched impact. The matched render scores best on both T1 and T2.
+9. **Lone instrument.** One layer sounding out of four. Propose mode casts about a quarter of the display and leaves the rest uncast.
+10. **Return.** A render whose second chorus copies the first scores near zero on T3. One with an unrelated second chorus scores high.
+11. **Propose then score.** A plan from propose mode, scored as a declared cast, has a casting cost no higher than the same sections with two families swapped.
+12. The same inputs give the same files, byte for byte.
+13. **Version pairs, local only.** On the private worked examples, read from the configured data path, the approved version of each labeled pair scores lower on the tracking terms than the rejected one, in a clear majority of songs. Only pairs rejected for fullness or pacing count. This is also the T1 falsification test.
 
-Tests 1 to 7 and 9 need no real song and should run in continuous integration.
+Tests 1 to 12 use synthetic renders and should run in continuous integration. Test 13 needs private data and never runs there.
 
 ## Open decisions
 

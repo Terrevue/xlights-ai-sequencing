@@ -2,7 +2,7 @@
 
 Draft for review. Nothing in this folder is implemented as specified. Each stage file says which existing scripts already cover part of it.
 
-These drafts turn the stage 1 axioms (`../Light sequencing theory stage 1 axioms.md`, revision 4) into buildable specifications. They exist to settle interfaces and scope before code is written, so that work on different stages does not drift apart.
+These drafts turn the stage 1 axioms (`../Light sequencing theory stage 1 axioms.md`, revision 5) into buildable specifications. They exist to settle interfaces and scope before code is written, so that work on different stages does not drift apart.
 
 ## What each stage does
 
@@ -33,6 +33,9 @@ Scope drift is the main risk, so the limits are stated outright.
 - **Props, families, and groups.** A prop is one xLights model. A group is an xLights model group. A family is a set of props that play one role together, as in `code/review_families.py`. The theory treats a group or family as one prop whose illuminance and display share are the sums of its members.
 - **Determinism.** The same inputs give the same output file, byte for byte. Any random seed is fixed and recorded in the output.
 - **Provenance.** Every output file records the version of the theory, the version of the code, and the parameter file used.
+- **Constants.** No threshold or cutoff is written into code. Each one is read from the defaults file, where the stage 1 table of implementation constants lists it.
+- **Private data.** Renders, audio, sequence files, and raw judgment files stay out of the repository. Code reads them from a path set in local configuration. Tests that run in continuous integration use synthetic inputs only.
+- **Runs for anyone.** A script in the repository must not import a module that is not in it. Today `code/review_lights.py` and `code/render_frames.py` import the private `yardmap` module, so they do not run for anyone else. Stage 2 closes that gap.
 
 | Symbol | JSON key | Symbol | JSON key |
 | --- | --- | --- | --- |
@@ -61,4 +64,7 @@ These are the places where a reasonable reading of stage 1 leads to the wrong bu
 8. **A prop carries a stack.** A background layer and often a highlight on top. When a highlight leaves, the prop drops to its background. It does not go dark while the bed still plays.
 9. **Intensity is relative.** Stopping the motion can be the most intense move in a song. Fullness (T1) counts level and lit area only. Every other kind of change is scored as impact (T2), in either direction.
 10. **Judgments are made on the xLights preview first.** The real lights are a refinement step.
-11. **The numbers are flags.** As in the playbook, every score points at a passage to look at. None of them proves that a sequence looks good.
+11. **Fullness counts every layer of the song.** A layer that is silent at that moment counts as 0. One instrument alone out of four gives a fullness near a quarter, not 1.
+12. **A node is not always a pixel.** A flood is one node with the output of many pixels, lighting a whole wall.
+13. **Version order is not verdict order.** A later version is not always the approved one. Pairs carry explicit labels.
+14. **The numbers are flags.** As in the playbook, every score points at a passage to look at. None of them proves that a sequence looks good.
