@@ -99,7 +99,7 @@ Fitting begins when pairs exist for enough songs that no two songs supply most o
 
 `defaults.json` holds, for every parameter: the value, whether it is published, fitted, or still a guess, the block that set it, the number of judgments behind it, an interval from resampling, and the date.
 
-The report states, for each of the 22 axioms, one of: passed its test, failed its test, or not yet tested. A parameter still at its starting value is reported as a guess, never as a result.
+The report states, for each of the 26 axioms, one of: passed its test, failed its test, or not yet tested. A parameter still at its starting value is reported as a guess, never as a result.
 
 The report also gives the tally of rejection reasons. It is the best guide to what the theory should cover next. If most rejections are for texture, color, or the matrices, those gaps come before any refinement of tracking.
 

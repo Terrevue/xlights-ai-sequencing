@@ -59,9 +59,10 @@ Per-frame arrays go in a companion `.npz` file, on the 25 ms grid. The numbers a
 ## Method
 
 1. **Grid.** Beats and bars as now. Fit to kick onsets where a kick exists, as `dynamics.py` does. Add phrases: group bars in fours or eights, choosing the length whose boundaries best match section boundaries and vocal phrase starts. Songs without a steady pulse get no grid for those passages, as the playbook says.
-2. **Sections.** As now. Add the "what changed" fields and a world label, where sections of the same type share a world. After step 6, split any section where the lead changes, as below.
+2. **Sections.** As now. Add the "what changed" fields and a world label, where sections of the same type share a world. After step 6, split any section where the lead changes, as below. Then refine every boundary to the half bar: move it to the nearest point where a layer enters or leaves, found from each layer's relative level in half-bar steps. Clustering whole bars put three boundaries of the first real song up to a bar from where the parts changed. Store the musical jump J at each boundary for T6.
 3. **Layers (axiom L1).**
-   - Start from stems. Split drums into kick, snare, and hats by frequency band and onset shape.
+   - Start from stems. Split drums into kick, snare, and hats by classifying each hit, not by filtering the stem. Detect onsets in the whole drum stem, measure each hit's energy in a low band and a high band over its first 70 ms, and cluster the hits on the ratio of the two. A band filter does not work: a snare has low energy and a kick has a high click, so each band holds both. On the first real song the ratio fell into two groups two orders of magnitude apart.
+   - Store every hit of every drum layer with its time and strength. T8 needs the onsets themselves, not only an envelope.
    - Within the "other" stem, separate parts by register band and onset pattern where two parts are clearly distinct. Where they are not, leave them as one layer.
    - A layer's active spans are where it is audible. Set the threshold from the quietest passage where the part still plays.
    - Run the residual check: full mix minus the sum of layers. Report any strong leftover energy.
@@ -101,6 +102,8 @@ Per-frame arrays go in a companion `.npz` file, on the 25 ms grid. The numbers a
 7. **Fullness agreement.** On a real song, fullness over stems matches `fullness.py` output exactly when layers are set equal to stems and every share is set equal.
 8. **Section naming.** On three real songs, the highest-prominence layer matches the part a listener names in at least 70% of sections.
 9. **Tap test.** On the same songs, with as many model events as taps, at least 70% of taps are matched.
+9a. **Synthetic drum pattern.** A kick and a snare synthesized on a known pattern with pushes and a fill, mixed into one drum track. Every hit is assigned to the right layer.
+9b. **Synthetic half-bar entry.** A layer that enters half a bar before a bar line. The section boundary is placed at the entry, not at the bar line.
 10. The same audio gives the same files, byte for byte.
 
 Tests 1 to 6 use synthetic audio, need no human, and should run in continuous integration. Test 7 needs a real song and runs locally. Tests 8 and 9 are also stage 5 calibration data.

@@ -2,7 +2,7 @@
 
 Draft for review. Nothing in this folder is implemented as specified. Each stage file says which existing scripts already cover part of it.
 
-These drafts turn the stage 1 axioms (`../Light sequencing theory stage 1 axioms.md`, revision 7) into buildable specifications. They exist to settle interfaces and scope before code is written, so that work on different stages does not drift apart.
+These drafts turn the stage 1 axioms (`../Light sequencing theory stage 1 axioms.md`, revision 8) into buildable specifications. They exist to settle interfaces and scope before code is written, so that work on different stages does not drift apart.
 
 ## What each stage does
 
@@ -71,4 +71,8 @@ These are the places where a reasonable reading of stage 1 leads to the wrong bu
 15. **Version order is not verdict order.** A later version is not always the approved one. Pairs carry explicit labels.
 16. **No term is a prohibition.** Every cost is graded. A whole-house flash is not a fault. T4 asks how much of the display's visual impact is lockstep, not whether any lockstep occurs. A flash that is an accent over other layers scores low. The same flash with nothing else going on scores high.
 17. **A return is not a copy.** T3 expects the earlier look plus a small lift. An exact copy scores slightly worse than a deepened return, and a redesign scores much worse.
-18. **The numbers are flags.** As in the playbook, every score points at a passage to look at. None of them proves that a sequence looks good.
+18. **A part is not the grid.** A prop that pulses on beats 1 and 3 is not playing the kick. T8 compares a prop's pulses with the part's own onsets, pushes and fills included.
+19. **An arrival is measured at the boundary.** T6 compares the beat before with the beat after. A crossfade that reaches the same look two bars later scores almost nothing.
+20. **A build goes on top.** T7 looks for a steady ramp in any channel before a boundary. The section's own look keeps playing under it.
+21. **Doubling is only charged when a part goes without.** O6 does not object to two props sharing a look. It objects to fewer looks than parts.
+22. **The numbers are flags.** As in the playbook, every score points at a passage to look at. None of them proves that a sequence looks good.

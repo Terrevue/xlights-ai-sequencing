@@ -38,13 +38,17 @@ One diagnostic is stored beside it and feeds no cost term: **coherence**, the sh
 
 ### Step 2: tracking terms
 
-Compute T1 to T5 as written in stage 1. Each also reports its worst passages:
+Compute T1 to T8 as written in stage 1. Each also reports its worst passages:
 
 - **T1, fullness.** Scored by concordance, so the overall amount counts as well as the shape. Compares visual fullness with g full × musical fullness. Reports the mean gap between the two (too dim or too full overall), and every phrase where the two move in opposite directions. Level and lit area only.
 - **T2, impact matching.** Visual impact is measured as a share of everything the display could do at once, not ranked against itself. Musical impact comes from `song.json` on its fixed scale, across level, activity, timbre, and harmony. Range compensation is applied here: divide by the song's P raised to the power η, and cap at 1. Two lists. Unexplained: the moments where the lights moved most beyond the music, with time and family. Missed: the moments where the music moved most beyond the lights.
 - **T3, returns.** The return pairs with the largest gap between how different they look and how different they sound plus the lift. Reports exact copies and redesigns separately.
 - **T4, lockstep.** Per phrase, the share of the display's visual impact that comes from lockstep moments, with each moment discounted by its event's importance. Also reports how often lockstep moments occur and the share of time they take. Lists the phrases where lockstep is most of what the display does.
 - **T5, arc.** The grouping scale per section beside its fullness. Units are found by clustering families whose level and lit area move together.
+- **T6, arrivals.** Per boundary: the musical jump, the visual jump within a beat each side, and the cost. Lists the boundaries with the largest musical jump and the least visual one. A boundary whose visual jump is near zero while a large one occurs within a bar of it is reported as a timing miss, with the offset.
+- **T7, approach.** Per boundary: which channel ramps through the approach window, in which direction, and how steadily. Lists the big arrivals with no approach.
+- **T8, part legibility.** Per cast layer: the prop that follows it best, the share of its onsets answered, and the share of that prop's pulses that land on it. With a declared cast, the same for the declared props.
+- **Blanked props.** Any family whose level falls to zero for under two seconds while its section's look is still declared as playing. This is a check on the render, not a term of the theory. On the first real song it caught an effect on a large group that darkened the roof at every arrival.
 - **Comfortable speed (M2).** Where the coherence diagnostic shows directed motion, measure the crossing time and flag any family crossed faster than its comfortable speed, and any calm section whose motion runs at the speed of its fastest notes.
 
 Plan-declared departures (anticipation, holding back, meaning over loudness) are read from an optional `exceptions` list of time windows and left out of T1.
@@ -56,7 +60,7 @@ Scoring a render's casting needs the stack on each family: which layers it carri
 - **Declared.** The build script or plan states the cast per section. Preferred.
 - **Inferred.** Fit each family's display state as a mix of the layers' relative levels over the section. The mix weights are the cast fractions. Report the fit quality. Below a threshold, report "no clear part" instead of guessing, which is itself a finding.
 
-Then compute the six casting terms per layer and prop.
+Then compute the six casting terms per layer and prop, and the distinct parts term (O6) per section. O6 is computed only from a declared cast.
 
 ### Output: `score.json`
 
@@ -136,6 +140,11 @@ No separate persistence rule is implemented.
 10a. **Lockstep.** Three renders of one passage. Every family pulsing on every beat with nothing else scores near 1 on T4. The same whole-display pulse twice a bar, over families that carry their own motion between the hits, scores well under half. A single whole-display hit on the song's most important event scores near 0.
 10b. **Arc.** A render with single props in the sparse sections and large groups in the full ones scores better on T5 than the same looks with the grouping reversed.
 10c. **Comfortable speed.** A chase crossing the heaviest family in half its comfortable time is flagged. The same chase on a light family is not.
+10d. **Crossfade and cut.** Two renders of one boundary with the same looks either side: one cuts on the boundary and one crossfades over two bars. T6 scores the cut lower. The same pair at a boundary with almost no musical jump scores the two equally.
+10e. **Late cut.** The cut render shifted one bar late. T6 reports it as a timing miss with the offset.
+10f. **Build.** Two renders of the bars before a big arrival: one holds its look and one adds a rising layer over it. T7 scores the second lower.
+10g. **Grid and part.** A synthetic kick with pushes off the beat. A prop pulsing on beats 1 and 3 scores under 0.6 on T8. The same prop pulsing on the kick's onsets scores above 0.9.
+10h. **Doubled props.** A declared cast for a three-part section in which the two heaviest props share a look. O6 charges 0.33. With the two props on different parts it charges 0.
 11. **Propose then score.** A plan from propose mode, scored as a declared cast, has a casting cost no higher than the same sections with two families swapped.
 12. The same inputs give the same files, byte for byte.
 13. **Version pairs, local only.** On the private worked examples, read from the configured data path, the approved version of each labeled pair scores lower on the tracking terms than the rejected one, in a clear majority of songs. Only pairs rejected for fullness or pacing count. This is also the T1 falsification test.
