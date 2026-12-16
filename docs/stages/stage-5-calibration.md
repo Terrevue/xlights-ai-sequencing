@@ -32,6 +32,8 @@ Every judgment is one line in a JSON Lines file, so files can be appended and me
 {"type": "version_pair", "song": "parade", "rejected": "v12", "approved": "v13", "rater": "cb",
  "reasons": ["pacing"], "note": "too busy in chorus 2"}
 {"type": "section_lead", "song": "parade", "section": 4, "named": "snare roll", "rater": "cb"}
+{"type": "edit_diff", "song": "parade", "from": "v3", "to": "v3-edited", "rater": "cb", "at": 96.0,
+ "change": "added", "what": "whole-display shader on the peak bar", "reason": "peak had no accent", "reason_from": "rater"}
 {"type": "tap", "song": "parade", "time": 212.9, "rater": "cb"}
 {"type": "tension", "song": "parade", "file": "ratings/parade_cb.npy", "rater": "cb"}
 {"type": "rating", "song": "parade", "version": "v13", "section": 4, "effect_id": "E17", "rater": "cb",
@@ -56,6 +58,19 @@ Version pairs are scarce and mix many changes. A rating sheet gives cleaner data
 - **A style sampler is a designed experiment.** One section built several ways, each rated, gives comparisons that differ in one choice. That is the data the casting block needs and version pairs cannot supply.
 
 Ratings are grouped by song and rater like every other judgment, and stay private with the rest.
+
+## Edits as judgments
+
+When the person sequencing edits a build by hand and saves it, the saved file is compared with the build it started from. This was the most useful data of the second real song: one edit gave seven lessons, each tied to a bar.
+
+- **The comparison is mechanical.** Regenerate the build, then compare the two files effect by effect: added, removed, moved, and changed, per element and layer. Ignore differences the editor's own save introduces, such as the order of settings and the case of colour values.
+- **Each difference is one `edit_diff` line.** `change` is `added`, `removed`, `moved`, or `changed`. `what` says what, in plain words. `at` is the time in seconds.
+- **The reason is asked for, not assumed.** `reason_from` is `rater` when the person gave it and `inferred` when it was read from the difference. An inferred reason is put to the person before it is used. On the second song the reading was confirmed, and the person added reasons the comparison could not show.
+- **Removals count as much as additions.** A row of accents deleted because they matched nothing in the song is a judgment about every accent of that kind.
+- **An edit is not a verdict on what it leaves alone.** The person stopped where they chose to stop. Passages they did not touch may be approved or simply not reached.
+- **Check the render against the file.** A render saved before the last edit shows effects that are no longer there.
+
+Edit lines are grouped by song and rater and stay private with the rest. A table of counts by kind of change can be published.
 
 ## Where the data lives
 
@@ -99,7 +114,7 @@ Fitting begins when pairs exist for enough songs that no two songs supply most o
 
 `defaults.json` holds, for every parameter: the value, whether it is published, fitted, or still a guess, the block that set it, the number of judgments behind it, an interval from resampling, and the date.
 
-The report states, for each of the 22 axioms, one of: passed its test, failed its test, or not yet tested. A parameter still at its starting value is reported as a guess, never as a result.
+The report states, for each of the 28 axioms, one of: passed its test, failed its test, or not yet tested. A parameter still at its starting value is reported as a guess, never as a result.
 
 The report also gives the tally of rejection reasons. It is the best guide to what the theory should cover next. If most rejections are for texture, color, or the matrices, those gaps come before any refinement of tracking.
 
