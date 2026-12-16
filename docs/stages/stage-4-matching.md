@@ -43,9 +43,9 @@ Compute T1 to T5 as written in stage 1. Each also reports its worst passages:
 - **T1, fullness.** Scored by concordance, so the overall amount counts as well as the shape. Compares visual fullness with g full × musical fullness. Reports the mean gap between the two (too dim or too full overall), and every phrase where the two move in opposite directions. Level and lit area only.
 - **T2, impact matching.** Visual impact is measured as a share of everything the display could do at once, not ranked against itself. Musical impact comes from `song.json` on its fixed scale, across level, activity, timbre, and harmony. Range compensation is applied here: divide by the song's P raised to the power η, and cap at 1. Two lists. Unexplained: the moments where the lights moved most beyond the music, with time and family. Missed: the moments where the music moved most beyond the lights.
 - **T3, returns.** The return pairs with the largest gap between how different they look and how different they sound plus the lift. Reports exact copies and redesigns separately.
-- **T4, lockstep.** For every beat-level moment, the share of the display pulsing together, set against the event's importance. Lists the passages where the whole display throbs on ordinary beats.
+- **T4, lockstep.** Per phrase, the share of the display's visual impact that comes from lockstep moments, with each moment discounted by its event's importance. Also reports how often lockstep moments occur and the share of time they take. Lists the phrases where lockstep is most of what the display does.
 - **T5, arc.** The grouping scale per section beside its fullness. Units are found by clustering families whose level and lit area move together.
-- **Speed limit (M2).** Where the coherence diagnostic shows directed motion, measure the crossing time and flag any family crossed faster than its limit, and any calm section whose motion runs at the speed of its fastest notes.
+- **Comfortable speed (M2).** Where the coherence diagnostic shows directed motion, measure the crossing time and flag any family crossed faster than its comfortable speed, and any calm section whose motion runs at the speed of its fastest notes.
 
 Plan-declared departures (anticipation, holding back, meaning over loudness) are read from an optional `exceptions` list of time windows and left out of T1.
 
@@ -133,9 +133,9 @@ No separate persistence rule is implemented.
 8b. **Quiet song.** A render that answers a quiet song's biggest moment with the whole display at full impact. With η below 1, the unexplained half of T2 flags it.
 9. **Lone instrument.** One layer sounding alone, with a layer share of 0.2. Propose mode casts about a fifth of the display and leaves the rest uncast.
 10. **Return.** Three renders of a second chorus: an exact copy of the first, the same look deepened, and an unrelated one. On T3 the deepened one scores best, the copy slightly worse, and the unrelated one worst.
-10a. **Lockstep.** A render with every family pulsing on every beat is flagged by T4. The same render with one family pulsing and the rest holding is not. A whole-display hit on the song's most important event is not flagged.
+10a. **Lockstep.** Three renders of one passage. Every family pulsing on every beat with nothing else scores near 1 on T4. The same whole-display pulse twice a bar, over families that carry their own motion between the hits, scores well under half. A single whole-display hit on the song's most important event scores near 0.
 10b. **Arc.** A render with single props in the sparse sections and large groups in the full ones scores better on T5 than the same looks with the grouping reversed.
-10c. **Speed limit.** A chase crossing the heaviest family in half the allowed time is flagged. The same chase on a light family is not.
+10c. **Comfortable speed.** A chase crossing the heaviest family in half its comfortable time is flagged. The same chase on a light family is not.
 11. **Propose then score.** A plan from propose mode, scored as a declared cast, has a casting cost no higher than the same sections with two families swapped.
 12. The same inputs give the same files, byte for byte.
 13. **Version pairs, local only.** On the private worked examples, read from the configured data path, the approved version of each labeled pair scores lower on the tracking terms than the rejected one, in a clear majority of songs. Only pairs rejected for fullness or pacing count. This is also the T1 falsification test.

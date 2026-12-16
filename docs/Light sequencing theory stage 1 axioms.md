@@ -15,6 +15,8 @@ The theory has four parts:
 
 Casting answers "which prop". Tracking answers "when, and how much". A sequence is scored by the sum of the two.
 
+No term in this theory is a prohibition. Every cost is graded. A choice that one term charges for can be right when the music calls for it and the rest of the display supports it, and the weights exist to settle exactly that. Where a formula has a limit, the limit marks where a cost begins. It never marks where a choice becomes forbidden.
+
 One principle runs under all of it: **intensity is relative**. In the music and in the lights, a moment is intense because of how far it moves from what came just before, not because of how loud or bright it is. The move can be in any direction and in any channel. A busy passage that suddenly stops and swells is intense. So is a sudden change of color. Axiom P2 is the formula for this principle, and the tracking axioms apply it.
 
 Starting values are published figures where research exists and stated guesses where it does not.
@@ -307,7 +309,7 @@ Speed follows the feel of the section, not its fastest notes. A slow intro takes
 n = 2^{\operatorname{round}\left(3\,(1 - \bar{T}_s)\right)}, \qquad \frac{60\,n}{\text{BPM}} \;\ge\; t_{heavy} \cdot \hat{\Psi}
 ```
 
-The first rule gives 8 beats per crossing in the calmest sections and 1 in the most tense. The second is the speed limit. The crossing time must be at least t heavy on the heaviest prop, and the limit relaxes in proportion to weight rank, down to the motion window of P3 on the lightest. When the first rule breaks the limit, n is doubled until it holds.
+The first rule gives 8 beats per crossing in the calmest sections and 1 in the most tense. The second is the comfortable speed. The crossing time should be at least t heavy on the heaviest prop, and that floor relaxes in proportion to weight rank, down to the motion window of P3 on the lightest. When the first rule goes under the floor, the default is to double n until it holds. Faster motion than this is flagged, not ruled out. A short burst on a big moment can earn it.
 
 At 128 BPM a beat lasts 0.47 seconds. In the most tense section the first rule gives n = 1. The heaviest prop then needs n = 2, a crossing of 0.94 seconds. A prop halfway down the ranking may keep n = 1.
 
@@ -487,7 +489,7 @@ Overlapping terms cannot be given stable separate weights. Before fitting, measu
 
 ## Tracking axioms
 
-These five axioms score the display over time. They formalize the playbook's core principle and its first corollary: the lights are as full as the music, and every visual change has a musical change under it. T1 handles the slow shape of the song. T2 handles the moments. T3 handles repeats. T4 and T5 score the display as a whole: how much of it moves together on a beat, and how the size of its moving units grows over the song. All five can be computed from a rendered sequence and the audio, with no knowledge of how the sequence was built.
+These five axioms score the display over time. They formalize the playbook's core principle and its first corollary: the lights are as full as the music, and every visual change has a musical change under it. T1 handles the slow shape of the song. T2 handles the moments. T3 handles repeats. T4 and T5 score the display as a whole: whether moving in lockstep is an accent or the whole show, and how the size of its moving units grows over the song. All five can be computed from a rendered sequence and the audio, with no knowledge of how the sequence was built.
 
 ### T1. Fullness tracking
 
@@ -584,29 +586,31 @@ With h at 0.1 and a return that sounds almost the same (D m = 0.05), an exact co
 
 **Falsified if.** The redesigned return is preferred as often as the repeated one. For h: if the exact copy is preferred as often as the deepened return, h is 0.
 
-### T4. Lockstep limit
+### T4. Lockstep as accent
 
-**Statement.** On an ordinary beat, only part of the display pulses together. The share of the display that moves in lockstep is limited, and the limit lifts only for moments that are important enough.
+**Statement.** The whole display moving as one works as an accent on top of other things. It fails when it is all the display does. The cost is the share of the display's visual impact that comes from lockstep moments, with important moments discounted.
 
 ```latex
-U_k = \sum_p \Omega_p \cdot \left[\,A_p(k) > a_{min}\,\right], \qquad C_{lock} = \operatorname{mean}_k\; \max\!\left(0,\; U_k - \max\!\left(I_k,\; U_{max}\right)\right)
+\Lambda = \frac{\sum_{k \in \text{lock}} (1 - I_k)\, A^{V}_k}{\sum_t A^{V}(t)}, \qquad C_{lock} = \operatorname{mean}_{\text{phrases}}\; \Lambda
 ```
 
-k runs over the repeated moments at the beat level or faster. U is the share of the display whose props all show a pulse at that moment, within the sync tolerance of M2. I is the importance of the musical event at that moment, from L3.
+A lockstep moment is one where a large share of the display pulses together, within the sync tolerance of M2. The sum on top runs over those moments in a phrase. The sum underneath runs over all of the phrase. I is the importance of the musical event at that moment, from L3. Λ runs from 0, when nothing moves in lockstep, to 1, when lockstep pulses on unimportant beats are everything the display does.
 
-Every zone pulsing on every beat is the plainest sign of a sequence that was generated and not designed. Axiom O2 cannot see it, because O2 scores one prop at a time, and each prop can be under its own limit while the whole display throbs as one. The rule is to feature one thing and let the rest hold, answer, or rest.
+There is no ceiling on how much of the display may flash together. A whole-house flash is not a fault in itself. What matters is what else is going on:
 
-The limit applies only to pulses at the beat level or faster. Slower moves, such as a whole group swelling over a phrase, are not lockstep. T5 scores those.
+- **Every zone pulsing on every beat, and nothing else.** All of the visual impact is lockstep, and the beats are unimportant. Λ is near 1. This is the plainest sign of a sequence that was generated and not designed.
+- **A whole-house flash as an accent over layers.** The flash lands on a figure in the music, a couple of times a bar. Between the flashes the props carry their own motion over a bed that never goes dark. Most of the visual impact is not lockstep, so Λ is low.
+- **One full-display hit on the song's biggest moment.** Its importance is near 1, so it is discounted almost entirely.
 
-A full-display hit is still allowed where the music earns it. L3 already says the share of the display that answers an event equals its importance. T4 is the check on that from the render side.
+Measured on one real passage that its owner counts as a success: a whole-house flash twice a bar, over video and expanding-ring layers. About 90% of the pixels rise together at each hit. Even so, the lockstep moments take up about a fifth of the time and about two fifths of the visual change. The measure was crude and probably reads low. It is the first number in this document that comes from a real render.
 
-With U max at 0.4: the whole display pulsing on a kick of importance 0.03 costs 0.6. A single large prop of share 0.31 pulsing alone costs 0. The whole display hitting an event of importance 0.98 costs 0.02.
+Axiom O2 cannot see this, because O2 scores one prop at a time. T2 covers a different question: whether each flash has a musical cause. A flash can be fully explained by the music and still be the only thing happening.
 
-**Free parameters.** U max, the share of the display that may pulse together on an ordinary beat. Its provisional value is the highest lockstep share that approved sequences sustain.
+**Free parameters.** None new. The share of the display that makes a moment count as lockstep is an implementation constant.
 
-**Calibration.** Paired comparisons of one passage: every prop pulsing on the beat, against one family pulsing while the others hold.
+**Calibration.** Three builds of one passage: every prop pulsing on the beat with nothing else, the same pulse as an accent over independent layers, and the layers alone.
 
-**Falsified if.** The version with everything pulsing is preferred as often.
+**Falsified if.** The version with only the pulse is preferred as often as the accented one. Or approved passages score as high on Λ as passages rejected for being too busy.
 
 ### T5. Arc
 
@@ -646,7 +650,7 @@ The choice model applies to whole sequences as well as to single casting choices
 
 ## Parameter summary
 
-The table lists 54 parameters. They are not fitted together. Seven are fixed at published values and one is an artistic choice per song. The eight channel weights, four visual and four musical, are held at 1, and the four time constants are tied and fitted as one, until a test separates them. That leaves 35 values to fit, in five small blocks, each from its own data. A second table lists the implementation constants, which are parameters too.
+The table lists 53 parameters. They are not fitted together. Seven are fixed at published values and one is an artistic choice per song. The eight channel weights, four visual and four musical, are held at 1, and the four time constants are tied and fitted as one, until a test separates them. That leaves 34 values to fit, in five small blocks, each from its own data. A second table lists the implementation constants, which are parameters too.
 
 | Symbol | Axiom | Meaning | Start | Basis | Method |
 | --- | --- | --- | --- | --- | --- |
@@ -679,12 +683,11 @@ The table lists 54 parameters. They are not fitted together. Seven are fixed at 
 | η | T2 | Range compensation between quiet and loud songs | 0.5 | Guess | Peak impact of approved sequences across songs |
 | g imp | T2 | Share of the display's possible impact reached at a song's biggest moments | From approved sequences | Provisional, from existing work | Version pairs, when there are enough |
 | h | T3 | Lift expected on a return | 0.1 | Guess | Copy, deepen, redesign comparison |
-| U max | T4 | Share of the display that may pulse together on an ordinary beat | From approved sequences | Provisional, from existing work | Paired comparisons |
 | w₇ to w₁₁ | Sequence cost | Tracking cost weights | 1 each, held for now | Guess | Logistic regression on version pairs and ratings, when there are enough |
 
 The five fitting blocks, with what each fits:
 
-1. **Tracking.** w₇ to w₁₁, g full, g imp, η, h, and U max, from version pairs, ratings, and approved sequences. The pairs in hand today are too few and too clustered to fit these, so the weights stay at 1 and the pairs serve as a pass or fail check.
+1. **Tracking.** w₇ to w₁₁, g full, g imp, η, and h, from version pairs, ratings, and approved sequences. The pairs in hand today are too few and too clustered to fit these, so the weights stay at 1 and the pairs serve as a pass or fail check.
 2. **Importance.** b₁, b₂, the minimum hold, and W, from section naming and the tap test.
 3. **Tension.** a₁ to a₄, from slider ratings.
 4. **Casting.** λ, g, w φ, w θ, and w₁ to w₆, from paired clips on the preview, after overlapping terms are reduced.
@@ -704,7 +707,8 @@ These are not fitted, but they are parameters all the same. A result can depend 
 | Eye height | Elevation | 4 ft (guess, a seated driver) |
 | Sound-kind distance | Rarity in L3 | Not yet set |
 | Impact peak threshold | Which moments T2 compares | Not yet set |
-| Pulse threshold | a min in T4: when a prop counts as pulsing | Not yet set |
+| Pulse threshold | T4: when a prop counts as pulsing | Not yet set |
+| Lockstep share | T4: the share of the display pulsing together that makes a moment count as lockstep | 0.5 (guess) |
 | Unit threshold | T5: when props count as moving together | Not yet set |
 | Percentile for a song's big moments | P in T2 | 95th |
 | Reference onset rate | Activity y₂ | 8 per second (guess, sixteenth notes at 120 BPM) |
@@ -805,6 +809,6 @@ These sources back the published starting values and the mapping directions.
 - [Plomp and Levelt, 1965](https://www.mpi.nl/publications/item66382/tonal-consonance-and-critical-bandwidth): roughness and critical bandwidth (M5).
 - [ITU-R BS.1770](https://www.itu.int/rec/R-REC-BS.1770): the K-weighting used for layer shares (T1).
 - [Krumhansl and Kessler, 1982](https://static1.squarespace.com/static/61509123dbba3159acb3709f/t/615093380580ec0880020ca5/1380667475029/KrumhanslKessler1982TracingPerceviedTonalOrg-SpatialRep-Keys.pdf): key profiles for harmonic distance (M5).
-- A community sequencer's published instructions for AI-assisted xLights sequencing, December 2026: the reports behind the lockstep limit (T4), the speed limit on heavy props (M2), deepening on returns (T3), grouping that grows with the song (T5), and the fixed-cast view tested in O4. Restated here, not quoted.
+- A community sequencer's published instructions for AI-assisted xLights sequencing, December 2026: the reports behind lockstep as accent (T4), the comfortable speed on heavy props (M2), deepening on returns (T3), grouping that grows with the song (T5), and the fixed-cast view tested in O4. Restated here, not quoted.
 - [Schoeffler and others, 2013](https://archives.ismir.net/ismir2013/paper/000059.pdf): summary of Huron's finding that listeners count up to three concurrent voices (L1).
 - [Siedenburg and others, 2021](https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2021.608684/full): voice tracking degrades less with more voices when timbres differ (L1).
