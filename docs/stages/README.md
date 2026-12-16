@@ -2,7 +2,7 @@
 
 Draft for review. Nothing in this folder is implemented as specified. Each stage file says which existing scripts already cover part of it.
 
-These drafts turn the stage 1 axioms (`../Light sequencing theory stage 1 axioms.md`, revision 3) into buildable specifications. They exist to settle interfaces and scope before code is written, so that work on different stages does not drift apart.
+These drafts turn the stage 1 axioms (`../Light sequencing theory stage 1 axioms.md`, revision 4) into buildable specifications. They exist to settle interfaces and scope before code is written, so that work on different stages does not drift apart.
 
 ## What each stage does
 
@@ -10,7 +10,7 @@ These drafts turn the stage 1 axioms (`../Light sequencing theory stage 1 axioms
 | --- | --- | --- | --- |
 | 2, prop model | Layout, one real distance, reference position | `props.json` | What each prop can deliver |
 | 3, music model | Audio file | `song.json` | What the song asks for |
-| 4, matching | `props.json`, `song.json`, and optionally a render | A cast plan, or a score for an existing render | Which prop carries what, and how well a render follows the song |
+| 4, matching | `props.json`, `song.json`, and optionally a render | A cast with phrase-level targets, or a score for an existing render | Which prop carries what, and how well a render follows the song |
 | 5, calibration | Comparisons, ratings, version pairs | `defaults.json` | The values of the free parameters |
 
 Stages 2 and 3 are independent of each other. Stage 4 needs both. Stage 5 needs stage 4's scoring mode.
@@ -21,7 +21,7 @@ Scope drift is the main risk, so the limits are stated outright.
 
 - **Stage 2 does not know about music.** It never reads audio or a sequence.
 - **Stage 3 does not know about the display.** It never reads the layout. It does not decide which prop gets a part.
-- **Stage 4 does not write effects.** It produces a cast and budgets, which is the playbook's one-page plan. Choosing effects, shaders, and imagery stays with the playbook and the person approving the plan.
+- **Stage 4 does not write effects.** It produces a cast and phrase-level targets, which is the playbook's one-page plan with numbers a render can be checked against. Choosing effects, shaders, and imagery stays with the playbook and the person approving the plan.
 - **Stage 5 does not change formulas.** It fits values. A formula that fails its test goes back to stage 1 as a revision.
 
 ## Shared conventions
@@ -58,4 +58,7 @@ These are the places where a reasonable reading of stage 1 leads to the wrong bu
 5. **"Large" means large as seen.** A small prop near the viewer has a large share. Nothing in stage 2 uses a prop's physical size on its own.
 6. **Color follows key areas, not chords.** A key area lasts at least a phrase.
 7. **Level and lit area are separate channels.** Lighting more pixels at the same drive level moves lit area only.
-8. **The numbers are flags.** As in the playbook, every score points at a passage to look at. None of them proves that a sequence looks good.
+8. **A prop carries a stack.** A background layer and often a highlight on top. When a highlight leaves, the prop drops to its background. It does not go dark while the bed still plays.
+9. **Intensity is relative.** Stopping the motion can be the most intense move in a song. Fullness (T1) counts level and lit area only. Every other kind of change is scored as impact (T2), in either direction.
+10. **Judgments are made on the xLights preview first.** The real lights are a refinement step.
+11. **The numbers are flags.** As in the playbook, every score points at a passage to look at. None of them proves that a sequence looks good.

@@ -57,7 +57,7 @@ Per-frame arrays go in a companion `.npz` file, on the 25 ms grid. The numbers a
 ## Method
 
 1. **Grid.** Beats and bars as now. Fit to kick onsets where a kick exists, as `dynamics.py` does. Add phrases: group bars in fours or eights, choosing the length whose boundaries best match section boundaries and vocal phrase starts. Songs without a steady pulse get no grid for those passages, as the playbook says.
-2. **Sections.** As now. Add the "what changed" fields and a world label, where sections of the same type share a world.
+2. **Sections.** As now. Add the "what changed" fields and a world label, where sections of the same type share a world. After step 6, split any section where the lead changes, as below.
 3. **Layers (axiom L1).**
    - Start from stems. Split drums into kick, snare, and hats by frequency band and onset shape.
    - Within the "other" stem, separate parts by register band and onset pattern where two parts are clearly distinct. Where they are not, leave them as one layer.
@@ -65,7 +65,7 @@ Per-frame arrays go in a companion `.npz` file, on the 25 ms grid. The numbers a
    - Run the residual check: full mix minus the sum of layers. Report any strong leftover energy.
 4. **Descriptors per layer.** Relative level against its own 95th percentile while audible. Register from the spectral centroid on a log scale. Rate from onsets per second. Sustain from the ratio of held energy to onset energy. Melodic from pitch confidence and the share of frames with a single clear pitch.
 5. **Metrical level per layer.** From the median gap between onsets, snapped to the grid: half a beat or less is 1, about a beat is 2, about a bar is 3, about a phrase is 4, longer is 5. For sustained layers, use the gap between changes in their envelope.
-6. **Prominence (axiom L2).** Per section, from the formula. The cast is the top K by prominence. The rest become the bed.
+6. **Prominence (axiom L2).** Compute it per phrase first. Wherever the highest-prominence layer changes from one phrase to the next, split the section there. The new piece is a new section, or a variant of the same world. Then compute prominence per section. The cast is the top K by prominence. The rest become the bed.
 7. **Events (axiom L3).** Detect onsets in the full mix. For each, compute isolation in the window W. Cluster all onsets into kinds by the timbre of their first 100 ms, and take p as the kind's share of all onsets. Position is the highest metrical level the onset lands on. Then name the kind from the stem that holds most of its energy. Link events of the same kind at the same place in repeated sections.
 8. **Key areas.** Chroma per phrase, matched to the Krumhansl and Kessler key profiles. Merge neighboring phrases with the same key. Key distance is steps around the circle of fifths from the home key, which is the key with the most total time.
 9. **Returns.** Find passages with matching chroma and onset patterns, as `vocals.py` does for phrases. Align each pair and store how different they sound.
@@ -77,6 +77,7 @@ Per-frame arrays go in a companion `.npz` file, on the 25 ms grid. The numbers a
 - **Relative level is against the layer's own loud level.** It is not the layer's loudness in the mix. A quiet part playing at its loudest has relative level 1.
 - **Isolation is against the mix.** It is the opposite convention from relative level, on purpose.
 - **Prominence sums to 1 over the cast layers in a section.** The bed takes a share too.
+- **A change of lead makes a section boundary.** It is not enough to note it inside a section. Casting is per section, so the split is what lets the cast change.
 - **Rarity uses kinds of sound, not stems.** One crash among 800 hi-hats is rare even though both are in the drum stem.
 - **The home key is where the song spends the most time.** It is not the first chord.
 - **Trust the ear over the stems.** The playbook's warning stands. Crowd noise, shared stems, and master fades all mislead per-stem measures. The residual check and the "active" threshold are the guards.
@@ -84,7 +85,7 @@ Per-frame arrays go in a companion `.npz` file, on the 25 ms grid. The numbers a
 ## Acceptance tests
 
 1. **Synthetic crash.** A test track of steady hi-hats with one crash on the final downbeat. The crash is the top event with importance above 0.9. Every hi-hat scores below 0.05.
-2. **Synthetic lead change.** A track where a melody passes from one instrument to another at a section boundary. The highest-prominence layer changes at that boundary.
+2. **Synthetic lead change.** A track where a melody passes from one instrument to another in the middle of an otherwise unchanged passage. A section boundary is placed at the handoff, within one bar, and the highest-prominence layer differs on each side.
 3. **Synthetic key change.** A track that moves up a fifth for its last section. One key area boundary is found, within one bar, with key distance 1.
 4. **Fullness agreement.** On a real song, fullness over stems matches `fullness.py` output exactly when layers are set equal to stems.
 5. **Section naming.** On three real songs, the highest-prominence layer matches the part a listener names in at least 70% of sections.
