@@ -1,10 +1,10 @@
 # Light sequencing theory: stage 1 axioms
 
-Dec 16, 2026 · Revision 8
+Dec 16, 2026 · Revision 9
 
 ## Purpose and scope
 
-This theory predicts which light sequencing choices will feel right for a given song on a given display. Stage 1 states 26 axioms. Each one carries a formula, its free parameters, a calibration test, and a result that would disprove it.
+This theory predicts which light sequencing choices will feel right for a given song on a given display. Stage 1 states 28 axioms. Each one carries a formula, its free parameters, a calibration test, and a result that would disprove it.
 
 The theory has four parts:
 
@@ -136,6 +136,8 @@ Two guitars playing the same figure are one layer. A drum kit is up to three: ki
 
 K is also capped by the display. It cannot exceed the number of prop families that can be told apart.
 
+K is a ceiling, not a target. A part that is found and measured need not be cast. In a quiet verse led by a voice, a drum part can be accurate, audible, and still wrong to show. Whether a found part is cast in a section is a choice, and L2 says what it turns on.
+
 After the layers are chosen, subtract them from the full mix. Any strong energy that remains is a missed layer or a missed event, and is examined before casting.
 
 **Free parameters.** K max, start 3. Listeners count concurrent voices correctly only up to three when the timbres are alike. Distinct timbres raise the limit somewhat, so 4 is the first alternative to test.
@@ -160,11 +162,15 @@ A lasting change of lead is a section boundary. When vocals give way to a guitar
 
 A lead that changes and changes back inside that length does not split the section. Call and response between two parts makes one section with two leads. Both are cast for the whole section, each on its own props, and each lights when it sounds. No recast is involved.
 
+Leading is not loudness. On the three songs run so far the vocal's layer share was 0.36, 0.44, and 0.50. One of them is carried by its vocal and its harmonies from the first bar, with the drums as support that should not be seen until the choruses. The other two are not. Nothing in those shares, or in the relative levels behind this formula, tells the three apart. Until a measure exists, the part that leads each section is named by a person, or accepted from the formula and corrected after the first build.
+
+A part also has a way of being followed. Some parts are followed by their timing: each hit is answered. Others are followed by their feel: the lights take the part's mood and its rise and fall, and mark only its peaks. A voice in a slow song is the usual case of the second kind. The way is recorded with the cast, and T8 scores each kind differently.
+
 **Free parameters.** b₁ and b₂, start 1 each (guess). The minimum hold for a new lead, start 2 phrases (guess).
 
 **Calibration.** For every section of three songs, name the part the ear follows. Fit b₁ and b₂ so the highest-prominence layer matches the named part.
 
-**Falsified if.** The highest-prominence layer matches the named part in fewer than 70% of sections. Or the boundaries this rule adds fall where a listener hears no change of section.
+**Falsified if.** The highest-prominence layer matches the named part in fewer than 70% of sections. Or the boundaries this rule adds fall where a listener hears no change of section. The second run already counts against the first clause: on a song led by its voice, the formula gave no reason to hold the drums back.
 
 ### L3. Events
 
@@ -379,7 +385,7 @@ The home state is the home palette, full symmetry, and steady motion.
 
 ## Orchestration axioms
 
-These six axioms decide which prop carries which layer. They are where demand meets capacity.
+These seven axioms decide which prop carries which layer, and what a lit prop must show. They are where demand meets capacity.
 
 ### O1. Capacity covers demand
 
@@ -511,9 +517,37 @@ This term is scored per section and added to the sequence cost. It needs a decla
 
 **Falsified if.** The doubled version is preferred as often as the split one in sections with three or more parts.
 
+### O7. Texture
+
+**Statement.** A lit prop shows variation across its pixels. A prop held at one even level reads as flat however it is coloured or faded, and flat reads as boring. A plain fill is for a hit.
+
+```latex
+C_{flat} = \frac{\sum_p \Omega_p \sum_t \left(1 - I(t)\right)\,\text{flat}_p(t)}{\sum_p \Omega_p \sum_t \text{lit}_p(t)}
+```
+
+lit is 1 while a meaningful share of the prop's pixels is on. flat is 1 while the prop is lit and the level of its lit pixels is nearly the same across the prop: their spread, divided by their mean, is under a set threshold. I is the importance of the musical event at that moment, from L3, so a fill on a big hit is discounted and a fill held under a verse is not.
+
+The cost runs from 0, when every lit prop carries a texture, to 1, when the whole display is even fills on unimportant moments.
+
+A slow fade does not make a fill textured. A prop that brightens evenly over a verse is flat at every moment of it. The build belongs on the texture: the same plasma, twinkle, or drifting gradient, with its brightness rising.
+
+Texture has a price in light. At the same drive level a textured prop puts out about half the light of a plain fill, because part of it is dark at any moment. A plan that swaps fills for textures and keeps the brightness numbers halves the display, and it does so unevenly: fills that remain, such as hit accents and approach layers, now stand above everything else. This is the same gap that g full exists to cover in T1.
+
+The opposite fault is the same measurement at the other end. A heavy prop lit on nearly all of its pixels at a near-even level is solid, and a solid megatree is the largest flat thing a display can show. Stacking a shared texture over a prop's own texture pushes it that way: two sparse fields, combined by taking the brighter of the two, cover most of the prop.
+
+This term is intended to be at odds with nothing but habit. "Unless it is a big hit, almost never use a plain fill" was the owner's rule after the second run, with one exception the owner named: where flat is what the passage means.
+
+Measured on four builds of one song: the two built from plain fills with brightness ramps scored 0.64 and 0.52, and their viewer's note was that flat is boring. The two rebuilt with a texture on every prop scored 0.07 and 0.05. The measure here did not yet discount hits, so the last two figures are mostly drum accents.
+
+**Free parameters.** None new. The evenness threshold is an implementation constant.
+
+**Calibration.** One verse built three ways: plain fills with a brightness ramp, the same ramp on a slow texture per prop, and the texture at twice the drive level so the two put out equal light.
+
+**Falsified if.** The plain-fill version is preferred as often as the textured one at equal light. Or the textured version is only preferred when it is also brighter, which would mean the term is measuring light and not texture.
+
 ## Tracking axioms
 
-These eight axioms score the display over time. They formalize the playbook's core principle and its first corollary: the lights are as full as the music, and every visual change has a musical change under it. T1 handles the slow shape of the song. T2 handles the moments. T3 handles repeats. T4 and T5 score the display as a whole: whether moving in lockstep is an accent or the whole show, and how the size of its moving units grows over the song. T6 and T7 score the boundaries between sections: how the display arrives, and how it approaches. T8 asks whether each part of the music can be found in the lights. All eight can be computed from a rendered sequence and the audio, with no knowledge of how the sequence was built.
+These nine axioms score the display over time. They formalize the playbook's core principle and its first corollary: the lights are as full as the music, and every visual change has a musical change under it. T1 handles the slow shape of the song. T2 handles the moments. T3 handles repeats. T4 and T5 score the display as a whole: whether moving in lockstep is an accent or the whole show, and how the size of its moving units grows over the song. T6 and T7 score the boundaries between sections: how the display arrives, and how it approaches. T8 asks whether each part of the music can be found in the lights. T9 asks whether the display builds toward each peak. All nine can be computed from a rendered sequence and the audio, with no knowledge of how the sequence was built.
 
 ### T1. Fullness tracking
 
@@ -626,6 +660,8 @@ There is no ceiling on how much of the display may flash together. A whole-house
 - **A whole-house flash as an accent over layers.** The flash lands on a figure in the music, a couple of times a bar. Between the flashes the props carry their own motion over a bed that never goes dark. Most of the visual impact is not lockstep, so Λ is low.
 - **One full-display hit on the song's biggest moment.** Its importance is near 1, so it is discounted almost entirely.
 
+Lockstep is about pulses. A slow texture shared by the whole display is something else, and this term does not charge for it. One picture drifting across every prop for minutes at a time contains no moment where the display rises together. In the second run the owner used exactly that as the main carrier of the build: a whole-display layer combined with the props' own looks, entering at the first peak and thickening as the song filled. What it changes is the grouping scale of T5, which goes to 1 while it plays, and that is where the theory should look for it.
+
 Measured on one real passage that its owner counts as a success: a whole-house flash twice a bar, over video and expanding-ring layers. About 90% of the pixels rise together at each hit. Even so, the lockstep moments take up about a fifth of the time and about two fifths of the visual change. The measure was crude and probably reads low. It is the first number in this document that comes from a real render.
 
 Axiom O2 cannot see this, because O2 scores one prop at a time. T2 covers a different question: whether each flash has a musical cause. A flash can be fully explained by the music and still be the only thing happening.
@@ -681,8 +717,13 @@ This is the first principle again. A new look has impact in proportion to how fa
 - **Clear before it.** Let the outgoing look thin out or fade through the last bar, so the new one starts from a low baseline.
 - **Start hard.** Begin the new look on the boundary with no fade-in.
 - **Accent it.** Add a short layer on top of the new look that decays over a bar or two: a flash, a ring, a swell on the floods.
+- **Change kind.** Make the new look a different sort of thing from the old one, not more of it. The clearest case seen so far: separate props, each with its own texture, become one picture across the whole display on the bar of the peak.
 
 None of these is required. They are the means the sequencer has, and the term scores only the result.
+
+More of the same is the weakest arrival. In the second run a peak was first built as the verse look about a tenth brighter, with a flare on top. The display state barely moved, the term said so, and so did the viewer. The owner's own edit left the two minutes before the peak alone and changed what the display was at the peak.
+
+The boundary is a bar line. Sections begin and end on bars, and the lights are held to the same grid: a soft change finishes on the bar line or starts from it, and a hard one lands on it. In the second run the section boundaries came from harmony and were about one beat early. Every change built on them was early by that beat, and the viewer saw each one. A change that lands a beat off moves nothing inside this term's window, so it scores as an arrival that was not made. That is the right verdict.
 
 T2 does not make this term redundant. T2 compares impact at single moments against a baseline of the last few seconds, and it is satisfied by any change of the right size near the right time. It cannot tell a look that snaps on the boundary from one that drifts across it, and it gives a section boundary no more weight than a drum fill.
 
@@ -710,6 +751,8 @@ A build is usually added, not swapped in. The section's own look keeps playing a
 
 Clearing and building can happen together. The bed thins out through the last bar while the rising layer on top grows. Lit area falls, motion rises, and both have direction.
 
+The approach stays under the arrival. A rising layer that fills the display before the boundary leaves the arrival nowhere to go. In the second run an approach layer and a drum-fill surge were added over props whose own looks had just been made dimmer, and the display reached its peak level two seconds early: the light went from 39 to 38 across the first peak and fell across the second. Nothing in this term charges for that. T9 does.
+
 This term and T1 pull against each other on purpose. T1 asks the display to be as full as the music, and a build runs ahead of the music. The playbook already names anticipation as a departure from fullness tracking. This term is what scores it.
 
 Measured on the same two builds: the approach to each chorus scored 0.2 in the first build, where the verse look simply held until the cut, and 1.0 in the second, where a rising layer was added over the last two bars. Over all boundaries the cost fell from 0.45 to 0.37. The fall is small because the term as written expects an approach before every boundary, including a sudden stop, where the music gives no warning and the lights should give none. The next revision should weight each boundary by how much the music itself builds toward it.
@@ -722,17 +765,21 @@ Measured on the same two builds: the approach to each chorus scored 0.2 in the f
 
 ### T8. Part legibility
 
-**Statement.** Each part that is cast can be found in the lights. Somewhere on the display a prop moves when that part plays and rests when it does not.
+**Statement.** Each part that is cast can be found in the lights, in the way it is meant to be followed. A part followed by timing has a prop that moves on its hits and rests between them. A part followed by feel has a prop that swells and settles with it.
 
 ```latex
 Q_L = \frac{2\,a_L\,c_L}{a_L + c_L}, \qquad C_{leg} = \sum_L \pi_L\,(1 - Q_L)
 ```
 
-For a part made of hits, a is the share of the part's onsets that are answered by a pulse on its props, within the sync tolerance of M2. c is the share of those props' pulses that land on one of the part's onsets. Q is high only when both are: the prop plays every hit of the part and nothing else. For a held part, Q is the correlation between the part's relative level and the state of its props, with negative values counted as 0.
+For a part followed by timing, a is the share of the part's onsets that are answered by a pulse on its props, within the sync tolerance of M2. c is the share of those props' pulses that land on one of the part's onsets. Q is high only when both are: the prop plays every hit of the part and nothing else. For a part followed by feel, Q is the correlation between the part's level, taken phrase by phrase, and the state of its props, with negative values counted as 0. Its peaks are events and are scored by T2.
+
+Which way a part is followed is part of the cast (L2). It is not fixed by what the part is made of. A voice is a string of onsets, and in a slow song answering each one makes the lights chatter over a line that is meant to be felt.
 
 With a declared cast, the props are the ones the part was given. Without one, Q is taken on the prop that follows the part best, which answers a weaker question: whether the part is visible anywhere.
 
 The sum runs over the cast layers of a section, weighted by prominence. A part the ear follows that cannot be found in the lights costs the most.
+
+The sum runs over cast layers only. Revision 8 read as if every part found should be shown, and the second run showed the fault in that. On a song led by its voice the drums were read accurately and given their own props from the first bar, and the viewer's answer was that the mapping was right and should not be there. A part left uncast in a section costs nothing here. Whether leaving it out was right is L2's question, and L2 cannot yet answer it.
 
 This is what separates following a part from following the grid. A prop that pulses on beats 1 and 3 is on time, and it still is not the kick: the kick also plays the pushes and the fills, and those are what make it sound like a drummer. Timing a prop to the grid answers the bar. Timing it to the part's own onsets answers the part.
 
@@ -746,12 +793,58 @@ Measured on the same two builds. In the first, small props pulsed on the beat gr
 
 **Falsified if.** The grid version is preferred as often as the version on the part's own onsets. Or the swapped cast is preferred as often, which would mean it only matters that something answers each hit, not that a part keeps its props.
 
+### T9. Build
+
+**Statement.** Almost every song builds to something, slow songs included, and the display builds with it. From the start of a cycle to its peak the display's light rises, the last bar before the peak stays under the peak, and what a peak has earned is not handed back at the start of the next cycle.
+
+```latex
+V_k = \sum_p \Omega_p\, x_{1,p}\, x_{4,p}, \qquad D_c = \max\!\left(0,\; \rho_{rank}\!\left(k,\; V_k\right)\right), \qquad S_c = \frac{V_{peak} - V_{before}}{V_{peak}}
+```
+
+```latex
+C_{bld} = \operatorname{mean}_c\; \frac{(1 - D_c) + \max\!\left(0,\; -S_c\right)}{2}
+```
+
+A cycle is a stretch of the song that ends in a peak: verse, chorus, and whatever leads into the peak. V k is the display's light in bar k: level times lit area, summed over the props by share. D is the direction of the cycle, the rank correlation of that light with the bar number from the cycle's first bar to the last bar before its peak. S is the step onto the peak, from the last bar before it to its first bar. The two are reported separately, like the halves of T2.
+
+Light is level times lit area on purpose. Level alone is the brightness of the pixels that are lit, so adding a dim haze over the whole display lowers it while the display is plainly fuller. In the second run that reading sent one rebuild in the wrong direction before the product was used.
+
+The music may give no sign of the build in its loudness. The song of the second run moves about 1 dB from its first verse to its peak. Musical fullness is close to flat, T1 asks for a flat display, and a display built to that target was called boring. The build is in the arrangement: parts added, a drum fill, then the voice at the top of its range on the bar the fill ends. So the cycles and their peaks come from the music model's reading of the arrangement, not from the fullness curve, and this term is scored against them.
+
+Within a cycle nothing is taken away. A prop that enters as part of the build stays in it. One that comes in, goes out, and comes back reads as an accident, and the viewer of the second run named it as one. The direction measure sees most of this, since each exit is a fall.
+
+After the first peak the song has arrived. A second verse that resets to the first verse's look and repeats its climb, a little brighter, is the first cycle again. The owner's edit kept the display moving as one picture through the later verses, more quietly than at the peak. That is T3's lift applied to cycles: the return of the verse is deeper than the verse was.
+
+Measured on six builds of one song, with the light weighted by pixel count and not yet by display share:
+
+| Build | What changed | Direction, by cycle | Step onto each peak | C bld |
+| --- | --- | --- | --- | --- |
+| A | Followed the voice; no plan for a build | 0.74, 0.67, 0.73 | 0.15, 0.14, 0.11 | 0.14 |
+| B | Planned as three cycles; fills with brightness ramps | 0.82, 0.79, 0.89 | 0.26, 0.25, 0.24 | 0.08 |
+| C | B as edited by its owner: a whole-display layer from the first peak | 0.82, 0.06, −0.27 | 0.46, 0.24, 0.24 | 0.35 |
+| D | C continued to the end, on textures | 0.91, 0.25, 0.04 | 0.05, −0.04, 0.23 | 0.31 |
+| E | D with the approaches held under the peaks | 0.91, 0.37, 0.10 | 0.41, 0.28, 0.30 | 0.27 |
+| F | E with the later verses reshaped | 0.92, 0.86, 0.90 | 0.27, 0.26, 0.23 | 0.05 |
+
+Two things in this table go against the term.
+
+- **Build A scores well and was the one called boring.** Its direction is fine. What it lacks is size: its peaks reach half the light of the later builds, and nothing changes kind. Direction without range is not a build, and the term as written has no measure of range.
+- **Build C scores worst and was preferred to B.** The owner's edit nearly doubled the step onto the first peak and made the peak a different kind of thing. It also left the second and third verses running downhill, which the term charges heavily. The owner chose it anyway and called it a good start. The step and the change of kind at the peak outweighed the direction of the verses.
+
+What the term did catch: build D lost the step onto its first two peaks, the display was no brighter after the peak than before it, and nobody noticed until the step was measured. And build F, the lowest cost, is the one that was approved and put in the show. One song cannot say how the two halves should be weighted. It does say they should not be weighted equally, as they are here.
+
+**Free parameters.** None new. The relative weight of direction and step is 1 to 1 and is the first thing to change.
+
+**Calibration.** One cycle built four ways: flat until the peak, a steady rise with no step, a flat verse with a large step, and a rise with a step. Then the same rise at half the range.
+
+**Falsified if.** The flat cycle with a large step is preferred as often as the rise with a step, which would mean direction adds nothing. Or the half-range rise is rated equal to the full one, which would mean build A's fault was something else.
+
 ### Sequence cost
 
 A whole sequence is scored by its casting cost plus its tracking cost:
 
 ```latex
-\text{Cost}_{seq} = \sum_{(L,p)} \text{Cost}_{cast}(L,p) + w_7 C_{track} + w_8 C_{imp} + w_9 C_{ret} + w_{10} C_{lock} + w_{11} C_{arc} + w_{12} C_{dist} + w_{13} C_{arr} + w_{14} C_{app} + w_{15} C_{leg}
+\text{Cost}_{seq} = \sum_{(L,p)} \text{Cost}_{cast}(L,p) + w_7 C_{track} + w_8 C_{imp} + w_9 C_{ret} + w_{10} C_{lock} + w_{11} C_{arc} + w_{12} C_{dist} + w_{13} C_{arr} + w_{14} C_{app} + w_{15} C_{leg} + w_{16} C_{flat} + w_{17} C_{bld}
 ```
 
 ```latex
@@ -762,7 +855,7 @@ The choice model applies to whole sequences as well as to single casting choices
 
 ## Parameter summary
 
-The table lists 59 parameters. They are not fitted together. Seven are fixed at published values and one is an artistic choice per song. The eight channel weights, four visual and four musical, are held at 1, and the four time constants are tied and fitted as one, until a test separates them. That leaves 40 values to fit, in five small blocks, each from its own data. A second table lists the implementation constants, which are parameters too.
+The table lists 61 parameters. They are not fitted together. Seven are fixed at published values and one is an artistic choice per song. The eight channel weights, four visual and four musical, are held at 1, and the four time constants are tied and fitted as one, until a test separates them. That leaves 42 values to fit, in five small blocks, each from its own data. A second table lists the implementation constants, which are parameters too.
 
 | Symbol | Axiom | Meaning | Start | Basis | Method |
 | --- | --- | --- | --- | --- | --- |
@@ -797,11 +890,11 @@ The table lists 59 parameters. They are not fitted together. Seven are fixed at 
 | h | T3 | Lift expected on a return | 0.1 | Guess | Copy, deepen, redesign comparison |
 | g arr | T6 | Visual jump a display should make for a musical jump of 1 | 1 | Guess, from one song | Crossfade, cut, and accented cut comparison |
 | W app | T7 | Approach window before a boundary | 2 bars | Guess, from one song | Held, layered, and replaced build comparison |
-| w₇ to w₁₅ | Sequence cost | Tracking cost weights, and the weight of the distinct parts term | 1 each, held for now | Guess | Logistic regression on version pairs and ratings, when there are enough |
+| w₇ to w₁₇ | Sequence cost | Tracking cost weights, and the weights of the distinct parts and texture terms | 1 each, held for now | Guess | Logistic regression on version pairs and ratings, when there are enough |
 
 The five fitting blocks, with what each fits:
 
-1. **Tracking.** w₇ to w₁₅, g full, g imp, g arr, W app, η, and h, from version pairs, ratings, and approved sequences. The pairs in hand today are too few and too clustered to fit these, so the weights stay at 1 and the pairs serve as a pass or fail check.
+1. **Tracking.** w₇ to w₁₇, g full, g imp, g arr, W app, η, and h, from version pairs, ratings, and approved sequences. The pairs in hand today are too few and too clustered to fit these, so the weights stay at 1 and the pairs serve as a pass or fail check.
 2. **Importance.** b₁, b₂, the minimum hold, and W, from section naming and the tap test.
 3. **Tension.** a₁ to a₄, from slider ratings.
 4. **Casting.** λ, g, w φ, w θ, and w₁ to w₆, from paired clips on the preview, after overlapping terms are reduced.
@@ -827,6 +920,9 @@ These are not fitted, but they are parameters all the same. A result can depend 
 | Arrival windows | T6: the spans compared across a boundary | One bar each side for the music, one beat each side for the lights |
 | Smallest visible ramp | r min in T7 | 0.05 of a display channel's range (guess) |
 | Legibility pulse threshold | T8: when a prop counts as answering a hit | A quarter of the prop's pixels rising together (guess) |
+| Evenness threshold | O7: when a lit prop counts as flat | Spread of its lit pixels' level under a tenth of their mean (guess) |
+| Lit share for texture | O7: when a prop counts as lit | A fifth of its pixels on (guess) |
+| Cycle and peak | T9: where a cycle starts and which bar is its peak | From the music model's reading of the arrangement. Named by hand in the second run |
 | Percentile for a song's big moments | P in T2 | 95th |
 | Reference onset rate | Activity y₂ | 8 per second (guess, sixteenth notes at 120 BPM) |
 | Loudness weighting | Layer share s | The K-weighting used in broadcast loudness measurement |
@@ -856,6 +952,8 @@ The first source of data is existing work: version histories of finished sequenc
 - **Scope.** Versions differ in many things at once. These pairs can check the tracking terms, which score a whole render. They cannot fit the casting weights, which need pairs that differ in one choice.
 
 With the pairs in hand today, about two dozen with most from two songs, the tracking weights cannot be fitted. The pairs are used as a pass or fail check on each tracking term, and the weights stay at 1.
+
+A second source appeared in the second run and is richer than a verdict: the viewer's own edit of a build. Comparing the saved edit with the build it started from shows what was added, what was removed, and what was moved, effect by effect. Each difference is a choice between two versions of one passage with everything else held still, which is what a casting comparison needs and what whole-version pairs lack. The reasons still have to be asked for. In the second run the reading of the edit was put to its author before it was used. The author confirmed it and added reasons the comparison could not show.
 
 Renders, audio, and the raw judgment files are private and live outside the repository. The repository holds the fitted defaults, the fitting script, and a table of computed cost terms with the pick for each pair, with songs numbered and not named.
 
@@ -908,18 +1006,53 @@ Other findings from the run:
 
 These results come from one song, one display, one viewer, and the preview. The four new axioms are fitted to nothing. Each was run on the two builds before it was written down, and the numbers are quoted with it.
 
+## Second run: a slow song
+
+Revision 9 comes after a second song of a different character, as revision 8 asked for: a slow acoustic performance led by its vocal and its harmonies. It went through six versions in one day. The owner judged them on the preview, edited three by hand, and put the last one in the show. A third song, the hardest of the three, was built twice and has had one round of notes. The songs, renders, and notes are private.
+
+What the owner asked for, against what the theory had:
+
+| What the viewer said | What the theory had | What revision 9 does |
+| --- | --- | --- |
+| Each song should settle on its own set of effects. Looks carried over from the first song stood out | Nothing. The theory scores one song at a time | Open question: a show-level term |
+| The drum mapping is accurate and not appropriate at the start. The song is led by the voice | L1 and T8 read as "every part found is shown". L2 ranked parts by level | L1: K is a ceiling. L2: leading is not loudness. T8 sums over cast parts only |
+| The voice should be followed by its feel, with hits kept for its peaks | T8 scored a part by its onsets or by its level, fixed by what the part is made of | L2 and T8: a part is followed by timing or by feel, as cast |
+| A prop came in as part of a build, went away, and came back for no reason | The unexplained half of T2, which did not single it out | T9: nothing is taken away inside a cycle |
+| The peak passed with no accent. No build at all. Boring | T1 asked for a flat display, because the song's loudness is flat | T9, build. T6: change kind |
+| Changes landing early or late against the bar | T6's one-beat window, with boundaries that were a beat off | T6: the boundary is a bar line. Stage 3 takes the bar grid first |
+| Unless it is a big hit, almost never a plain fill. Texture is king and flat is boring | An open question since revision 7 | O7, texture |
+| The whole display as a layer to build on | T4, which could be read as charging for it | T4: lockstep is about pulses. T5 is where a shared texture shows |
+
+Other findings from the run:
+
+- **Fullness tracking fails on a song that builds without getting louder.** This is the largest finding. The first build to be judged had no build in it, because nothing the theory measured asked for one, and it was called boring. T1 is not wrong about songs whose loudness carries their shape. It has nothing to say about a song whose shape is in the arrangement, and those are common among slow songs.
+- **The viewer's edit was the best data of either run.** Comparing the saved edit with the build it started from gave seven separate lessons in one pass, each tied to a bar. A verdict on a whole version gives one, and it has to be guessed at.
+- **The new build term mis-ranks two of six builds.** The table under T9 shows it. The term was kept because it caught a real regression and because its failures say what is missing: range, and the weight of the step.
+- **A term's measure can mislead the builder.** Mean level of the lit pixels fell when a dim layer was added over the display, and for one rebuild that was read as the display getting emptier. Light, as level times lit area, did not have the problem. T1's visual fullness adds the two channels and should be checked for the same fault.
+- **Textures halve the light.** Replacing fills with textures at the same brightness settings cut the opening minute and a half to about half its former light, and the viewer asked for more there. After the rebuild the owner still added a whole-display texture over that stretch by hand before approving it.
+- **A look can undo a build from inside.** A shader written with a slow breathing cycle of its own sank through the second half of every chorus it was used in. The plan said the chorus rose. The render said it did not. A look used under a build should only climb, or should have no motion of its own in brightness.
+- **Layering on a group is not what the effect list says.** A buffer rotation on a whole-display effect, a second whole-display layer under an additive one, and whole-display meteors set to take the brighter value each replaced the props underneath with black. Five blackouts were found by measuring total light for sudden falls, and none by reading the sequence. A stale render also kept showing flashes that had been deleted.
+- **The music model missed again, in new places.** Sections from clustered harmony were a beat early throughout. Peaks could not be found from level at all and were set by ear: a drum fill, then the voice. The bar track that fixed the timing was the owner's, from a bar detector.
+- **Contrast is a shape too.** The third song is calm and then chaotic, and the first note on it was that the lights should be the same. Chaos built as deliberate scatter, with hits thrown across unrelated props, breaks T8's assumption that a part keeps its props. That clause of T8 is untested on any song where disorder is the point.
+
+The limits are those of the first run. One display, one viewer, the preview, and now two songs with a third begun. O7 and T9 are fitted to nothing. Each was run on the builds of the second song before it was written down, and where the numbers go against the term they are quoted with it.
+
 ## Open questions and next stages
 
-Fifteen gaps remain in stage 1.
+Nineteen gaps remain in stage 1.
 
 - **Reference viewing position.** One real distance from the viewing spot sets the scale of the whole prop model. The first run suggests the tracking scores are not sensitive to it.
 - **Viewer spread.** Viewers in cars and on foot see different angles. The plan is to compute at the reference position, then check the nearest and farthest spots.
 - **Hue and brightness.** P1 weights colors by luminance. Saturated colors also look brighter than their luminance predicts, and that is not yet modeled.
 - **Prop interactions.** A bright prop beside a dim one changes how the dim one reads. No axiom covers this yet.
 - **The arc.** T5 and the lift in T3 cover growth: larger units and more depth as the song goes on. The playbook also reserves something for the peak that no other section gets (L1). Nothing yet rewards holding one look back for a single moment.
-- **Texture and palette rules.** "Large props must never look solid" and "one colour scheme across the yard" are playbook rules with measurements in the review scripts. They are not yet axioms. Many past rejections were for texture, color, or the matrices and not for tracking. If the tally of rejection reasons confirms that, these are the first axioms to add. A second sequencer reports the same thing independently: a static wash on a big prop reads flat, and it needs motion or texture.
+- **Palette rules, and the solid end of texture.** O7 now charges for flat props. "Large props must never look solid" is the same measurement at the other end and has no term of its own yet. "One colour scheme across the yard" is still a playbook rule and not an axiom.
+- **Who leads.** L2 cannot tell a song led by its voice from one where the voice is one part among several. The layer shares do not show it. Until something does, the lead and the parts to hold back are named by a person.
+- **A build the loudness does not show.** T9 needs cycles and peaks, and in the second run they were set by ear. The music model has to find them from the arrangement: parts entering, fills, the lead reaching the top of its range. The tension curve of M5 was meant for this and has not been tried on it.
+- **Range and weight in the build term.** T9 measures direction and step and not how far the display travels. It weights the two halves equally, and the one edit made by a viewer says the step matters more.
+- **A show, not a song.** Looks reused from one song to the next stood out to the viewer at once. Nothing in the theory compares one song's vocabulary with another's. That needs a term over the whole show, or a rule in planning that each song draws its own set.
 - **Too few independent comparisons.** The existing version pairs can check the tracking terms but cannot fit their weights.
-- **One target for fullness.** g full assumes a single ratio between visual and musical fullness holds across looks. A display of solid fills and a display of sparse sparkles may need different targets. If so, lit area should be measured as the share of a prop's extent that is covered, not the share of its pixels.
+- **One target for fullness.** g full assumes a single ratio between visual and musical fullness holds across looks. The second run measured the gap: the same plan on textures gave about half the light it gave on fills. A display of fills and a display of textures need different targets, or lit area should be measured as the share of a prop's extent that is covered, not the share of its pixels.
 - **The music's own build.** T7 expects an approach before every boundary. It should expect one only where the music builds, and no measure of that exists yet. The tension curve of M5 is the likely source.
 - **The musical jump.** In the first run J was computed from level and activity only. A boundary where the lead changes at the same loudness will read as small until timbre and harmony are included.
 - **The same look, from a render.** O6 needs a declared cast. Telling from pixels alone that two props carry one look is not solved.
@@ -933,6 +1066,8 @@ No further revision of these axioms is planned until the scoring mode has run on
 Revision 7 adds four rules drawn from another sequencer's published working notes. They are new formulas, checked on toy numbers only.
 
 Revision 8 follows the first real run, described above. It adds O6, T6, T7, and T8, and changes no earlier formula. The next step is a second song of a different character, to see which of these findings belong to the theory and which belong to one rock song.
+
+Revision 9 follows that second song. It adds O7 and T9, and it changes T8, which now scores a part in the way it is cast to be followed and no longer reads as a demand that every part be shown. L1, L2, T4, T6, and T7 gain text and no formula. Of revision 8's four axioms, T6 and T7 held up on the slow song and T8 did not as written. O6 was not tested: the second song's cast was declared, but no build of it doubled its heavy props. The next step is to finish the third song, where the metre is irregular and the shape is contrast and not a climb.
 
 The remaining stages build on these axioms:
 

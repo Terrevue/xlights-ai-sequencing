@@ -2,7 +2,7 @@
 
 Draft for review. Nothing in this folder is implemented as specified. Each stage file says which existing scripts already cover part of it.
 
-These drafts turn the stage 1 axioms (`../Light sequencing theory stage 1 axioms.md`, revision 8) into buildable specifications. They exist to settle interfaces and scope before code is written, so that work on different stages does not drift apart.
+These drafts turn the stage 1 axioms (`../Light sequencing theory stage 1 axioms.md`, revision 9) into buildable specifications. They exist to settle interfaces and scope before code is written, so that work on different stages does not drift apart.
 
 ## What each stage does
 
@@ -72,6 +72,12 @@ These are the places where a reasonable reading of stage 1 leads to the wrong bu
 16. **No term is a prohibition.** Every cost is graded. A whole-house flash is not a fault. T4 asks how much of the display's visual impact is lockstep, not whether any lockstep occurs. A flash that is an accent over other layers scores low. The same flash with nothing else going on scores high.
 17. **A return is not a copy.** T3 expects the earlier look plus a small lift. An exact copy scores slightly worse than a deepened return, and a redesign scores much worse.
 18. **A part is not the grid.** A prop that pulses on beats 1 and 3 is not playing the kick. T8 compares a prop's pulses with the part's own onsets, pushes and fills included.
+19. **A part that is found need not be shown.** K is a ceiling. An accurate drum mapping can be wrong for a verse led by a voice. T8 scores cast parts only, and a cast part is followed by timing or by feel, as the cast says.
+20. **Loudness is not the only shape.** A song can build with almost no change in level. T1 then asks for a flat display, and a flat display is wrong. T9 scores the build against cycles and peaks taken from the arrangement.
+21. **A fade is not a texture.** A prop that brightens evenly is flat at every moment (O7). The build goes on a texture's brightness. A textured prop gives about half the light of a fill at the same setting, so the numbers do not carry over.
+22. **The approach stays under the arrival.** A rising layer that fills the display before the peak leaves the peak no step. T9 reports the step onto each peak, and a step of zero or less is a fault whatever T7 says.
+23. **Bars first.** Section boundaries sit on bar lines, and every change is timed to one. A boundary a beat off makes every change built on it a beat off.
+24. **Display light is level times lit area.** The mean level of the lit pixels falls when a dim layer is added over the display. Read on its own it says the display emptied when it filled.
 19. **An arrival is measured at the boundary.** T6 compares the beat before with the beat after. A crossfade that reaches the same look two bars later scores almost nothing.
 20. **A build goes on top.** T7 looks for a steady ramp in any channel before a boundary. The section's own look keeps playing under it.
 21. **Doubling is only charged when a part goes without.** O6 does not object to two props sharing a look. It objects to fewer looks than parts.

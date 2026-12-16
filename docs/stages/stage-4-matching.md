@@ -38,7 +38,7 @@ One diagnostic is stored beside it and feeds no cost term: **coherence**, the sh
 
 ### Step 2: tracking terms
 
-Compute T1 to T8 as written in stage 1. Each also reports its worst passages:
+Compute T1 to T9 and O7 as written in stage 1. Each also reports its worst passages:
 
 - **T1, fullness.** Scored by concordance, so the overall amount counts as well as the shape. Compares visual fullness with g full × musical fullness. Reports the mean gap between the two (too dim or too full overall), and every phrase where the two move in opposite directions. Level and lit area only.
 - **T2, impact matching.** Visual impact is measured as a share of everything the display could do at once, not ranked against itself. Musical impact comes from `song.json` on its fixed scale, across level, activity, timbre, and harmony. Range compensation is applied here: divide by the song's P raised to the power η, and cap at 1. Two lists. Unexplained: the moments where the lights moved most beyond the music, with time and family. Missed: the moments where the music moved most beyond the lights.
@@ -47,7 +47,11 @@ Compute T1 to T8 as written in stage 1. Each also reports its worst passages:
 - **T5, arc.** The grouping scale per section beside its fullness. Units are found by clustering families whose level and lit area move together.
 - **T6, arrivals.** Per boundary: the musical jump, the visual jump within a beat each side, and the cost. Lists the boundaries with the largest musical jump and the least visual one. A boundary whose visual jump is near zero while a large one occurs within a bar of it is reported as a timing miss, with the offset.
 - **T7, approach.** Per boundary: which channel ramps through the approach window, in which direction, and how steadily. Lists the big arrivals with no approach.
-- **T8, part legibility.** Per cast layer: the prop that follows it best, the share of its onsets answered, and the share of that prop's pulses that land on it. With a declared cast, the same for the declared props.
+- **T8, part legibility.** Per cast layer, scored the way the cast says the part is followed. By timing: the share of its onsets answered, and the share of its props' pulses that land on it. By feel: the correlation of its phrase-level envelope with the state of its props. A layer the cast leaves out of a section is not scored there.
+- **T9, build.** Display light per bar, as level times lit area summed by share. Per cycle: the direction from its first bar to the bar before its peak, and the step onto the peak, reported separately. Lists every peak whose step is zero or negative, and every family that leaves and returns inside a cycle.
+- **O7, texture.** Per family and frame: lit, and flat when the spread of its lit pixels' level is under the evenness threshold. Reports the flat share of lit prop-time, discounted by event importance, and the longest flat spans. Also reports any heavy family lit on most of its pixels at a near-even level, as solid.
+- **Sudden falls.** Any moment where the whole display's light falls by more than half within a third of a second outside a declared release. Like the blanked-props check, this is a check on the render. On the second real song it found five blackouts caused by how effects on a whole-display group combine with the props under them. None was visible in the effect list.
+- **Stale render.** Compare the render's time stamp with the sequence's. A render older than the last edit is refused. On the second real song a stale render kept showing flashes that had already been deleted.
 - **Blanked props.** Any family whose level falls to zero for under two seconds while its section's look is still declared as playing. This is a check on the render, not a term of the theory. On the first real song it caught an effect on a large group that darkened the roof at every arrival.
 - **Comfortable speed (M2).** Where the coherence diagnostic shows directed motion, measure the crossing time and flag any family crossed faster than its comfortable speed, and any calm section whose motion runs at the speed of its fastest notes.
 
@@ -144,6 +148,10 @@ No separate persistence rule is implemented.
 10e. **Late cut.** The cut render shifted one bar late. T6 reports it as a timing miss with the offset.
 10f. **Build.** Two renders of the bars before a big arrival: one holds its look and one adds a rising layer over it. T7 scores the second lower.
 10g. **Grid and part.** A synthetic kick with pushes off the beat. A prop pulsing on beats 1 and 3 scores under 0.6 on T8. The same prop pulsing on the kick's onsets scores above 0.9.
+10i. **Flat and textured.** Two renders of one verse: even fills with a brightness ramp, and the same ramp on a slow texture. O7 scores the first above 0.5 and the second under 0.1.
+10j. **No step.** Two renders of one cycle with the same rise: in one an added layer brings the display to its peak light a bar early. T9 reports a step near zero for it and a positive step for the other.
+10k. **Backwards verse.** A cycle whose verse opens brighter than it ends scores a direction near zero on T9.
+10l. **Timing and feel.** A vocal layer cast by feel, on a prop that swells once per phrase, scores above 0.8 on T8. The same prop scored as a timing part scores low, and the report says which way it was scored.
 10h. **Doubled props.** A declared cast for a three-part section in which the two heaviest props share a look. O6 charges 0.33. With the two props on different parts it charges 0.
 11. **Propose then score.** A plan from propose mode, scored as a declared cast, has a casting cost no higher than the same sections with two families swapped.
 12. The same inputs give the same files, byte for byte.
