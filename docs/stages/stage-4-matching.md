@@ -14,7 +14,7 @@ Build scoring first. It needs no decisions about effects, it runs on sequences t
 | Script | Already produces | Gap against the theory |
 | --- | --- | --- |
 | `code/review_lights.py` | Per family and frame, from a rendered `.fseq`: brightness, rise, change, lit share, jump share, mean color | Close to the display state. Needs luminance weighting, and change separated from level |
-| `code/fullness.py` | Musical against visual fullness, jump counts | Visual fullness is already half brightness and half lit share, as T1 defines it. Needs weighting by display share in place of pixel count, and concordance in place of rank correlation |
+| `code/fullness.py` | Musical against visual fullness, jump counts | Visual fullness is already half brightness and half lit share, as T1 defines it. Needs weighting by display share in place of pixel count, concordance in place of rank correlation, and the fullness gain |
 | `code/review_audio.py` | Timing lag, dark and frozen passages, scale, dynamics, casting gaps | Good diagnostics. Not expressed as the theory's terms |
 
 ## Mode 1: score
@@ -40,8 +40,8 @@ One diagnostic is stored beside it and feeds no cost term: **coherence**, the sh
 
 Compute T1, T2, and T3 as written in stage 1. Each also reports its worst passages:
 
-- **T1, fullness.** Scored by concordance, so the overall amount counts as well as the shape. Reports the mean gap between visual and musical fullness (too dim or too full overall), and every phrase where the two move in opposite directions. Level and lit area only.
-- **T2, impact matching.** Visual impact is measured as a share of everything the display could do at once, not ranked against itself. Musical impact comes from `song.json`, across level, activity, timbre, and harmony. Two lists. Unexplained: the moments where the lights moved most beyond the music, with time and family. Missed: the moments where the music moved most beyond the lights.
+- **T1, fullness.** Scored by concordance, so the overall amount counts as well as the shape. Compares visual fullness with g full × musical fullness. Reports the mean gap between the two (too dim or too full overall), and every phrase where the two move in opposite directions. Level and lit area only.
+- **T2, impact matching.** Visual impact is measured as a share of everything the display could do at once, not ranked against itself. Musical impact comes from `song.json` on its fixed scale, across level, activity, timbre, and harmony. Range compensation is applied here: divide by the song's P raised to the power η, and cap at 1. Two lists. Unexplained: the moments where the lights moved most beyond the music, with time and family. Missed: the moments where the music moved most beyond the lights.
 - **T3, returns.** The return pairs with the largest gap between how different they sound and how different they look.
 
 Plan-declared departures (anticipation, holding back, meaning over loudness) are read from an optional `exceptions` list of time windows and left out of T1.
@@ -126,7 +126,9 @@ No separate persistence rule is implemented.
 6. **Handoff.** Vocals give way to a solo while the bed keeps playing. A render where the vocal's prop falls to background scores lower cost than one where it goes fully dark.
 7. **Handoff at equal loudness.** The same handoff with the two leads matched in loudness. The recast is not listed as unexplained.
 8. **Timid and frantic.** Three renders of one song with identical timing: one matched, one at 30% of the matched amounts, one at three times the matched impact. The matched render scores best on both T1 and T2.
-9. **Lone instrument.** One layer sounding out of four. Propose mode casts about a quarter of the display and leaves the rest uncast.
+8a. **Textured and solid.** Two renders that follow the music equally well. One reaches g full of the display at the song's fullest point and the other reaches a solid fill. The first scores better on T1.
+8b. **Quiet song.** A render that answers a quiet song's biggest moment with the whole display at full impact. With η below 1, the unexplained half of T2 flags it.
+9. **Lone instrument.** One layer sounding alone, with a layer share of 0.2. Propose mode casts about a fifth of the display and leaves the rest uncast.
 10. **Return.** A render whose second chorus copies the first scores near zero on T3. One with an unrelated second chorus scores high.
 11. **Propose then score.** A plan from propose mode, scored as a declared cast, has a casting cost no higher than the same sections with two families swapped.
 12. The same inputs give the same files, byte for byte.

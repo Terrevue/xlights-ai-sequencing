@@ -12,7 +12,7 @@ Stage 3 turns an audio file into the song map the theory needs: the time grid, s
 | `code/stems.py` | Four Demucs stems, perceptual envelope per 25 ms frame, onsets per stem | Stems are treated as layers. No split of drums. No descriptors |
 | `code/dynamics.py` | Kick-fitted grid, per-beat kick, bass, hats, vocal, loudness, centroid, section roles, risers, drops, vocal phrases | Tuned for dance music. Events limited to drops and risers |
 | `code/vocals.py` | Pitch, notes, phrases, contour, repeated phrases, the hook, highlights | Vocal only. Repeats are not paired with a distance |
-| `code/fullness.py` | Musical fullness M(t), the same definition as axiom T1: silent stems count as 0, and a stem that is never audible is left out | Computed over stems, not layers |
+| `code/fullness.py` | Musical fullness M(t) as a plain mean over stems: silent stems count as 0, and a stem that is never audible is left out | Computed over stems, not layers. Every stem has equal weight, where axiom T1 weights each layer by its share of the song's sound |
 
 Stage 3 should wrap and extend these, not replace them. The first job is one schema they all write into.
 
@@ -20,7 +20,7 @@ Stage 3 should wrap and extend these, not replace them. The first job is one sch
 
 ```json
 {
-  "theory_revision": 3,
+  "theory_revision": 6,
   "duration_sec": 214.6,
   "grid": {
     "bpm": 128.0,
@@ -40,7 +40,7 @@ Stage 3 should wrap and extend these, not replace them. The first job is one sch
     {"name": "kick", "stem": "drums", "register": 0.08, "rate_hz": 2.1, "sustain": 0.05,
      "metrical_level": 2, "melodic": 0.0,
      "active": [[15.47, 150.2]],
-     "prominence": [0.0, 0.22, 0.18]}
+     "share": 0.21, "prominence": [0.0, 0.22, 0.18]}
   ],
   "bed": {"members": ["pad", "rhythm guitar"]},
   "events": [
@@ -72,9 +72,9 @@ Per-frame arrays go in a companion `.npz` file, on the 25 ms grid. The numbers a
 8. **Key areas.** Chroma per phrase, matched to the Krumhansl and Kessler key profiles. Merge neighboring phrases with the same key. Key distance is steps around the circle of fifths from the home key, which is the key with the most total time.
 9. **Returns.** Find passages with matching chroma and onset patterns, as `vocals.py` does for phrases. Align each pair and store how different they sound.
 10. **Tension (axiom M5).** The four components per frame. Roughness from the Plomp and Levelt curve summed over spectral peaks. Harmonic distance from the local key profile match.
-11. **Fullness (axiom T1).** As `fullness.py`, over layers: the mean relative level over all of the song's layers, with a layer that is silent at that moment counted as 0. Store each section's mean and peak.
-12. **Musical state and impact (axiom T2).** Four channels per frame. Level is fullness. Activity is onsets per second in the mix against the song's own busy level. Timbre distance is how far the current spectral shape is from its recent baseline. Harmony distance is the same for the pitch-class profile. Musical impact combines the four moves from baseline.
-13. **Distance from home (axiom M4).** The home section is the world with the most total time. For every section, store how different it sounds from home, using the same distance as step 9.
+11. **Fullness (axiom T1).** First each layer's share: its K-weighted energy at its loud level, divided by the sum over all layers. Then fullness is the relative level of every layer, weighted by share and summed, with a layer that is silent at that moment counted as 0. Store each section's mean and peak. O4 reads the mean and O1 reads the peak.
+12. **Musical state and impact (axiom T2).** Four channels per frame. Level is fullness. Activity is onsets per second in the mix divided by the reference onset rate from the defaults file, capped at 1. Timbre distance is 1 minus the cosine similarity between the current spectral shape and its recent baseline. Harmony distance is the same for the pitch-class profile. Musical impact combines the four moves from baseline and is stored on its fixed 0 to 1 scale. Also store P, the song's 95th percentile of that impact. Range compensation is applied in stage 4, not here.
+13. **Distance from home (axiom M4).** The home world is the one with the most total time. For every world, store how different it sounds from home, using the same distance as step 9, and its place in the order of those distances. Every section carries its world's values.
 
 ## Likely misunderstandings
 
@@ -94,9 +94,11 @@ Per-frame arrays go in a companion `.npz` file, on the 25 ms grid. The numbers a
 2. **Synthetic lead change.** A track where a melody passes from one instrument to another in the middle of an otherwise unchanged passage. A section boundary is placed at the handoff, within one bar, and the highest-prominence layer differs on each side.
 3. **Synthetic call and response.** Two instruments trade one-phrase lines for eight phrases. No boundary is placed inside the passage, and the section lists both as leads.
 4. **Synthetic handoff at equal loudness.** The same track as test 2, with the two instruments matched in loudness and onset rate. Musical impact at the handoff is among the largest in the track, carried by the timbre channel.
-5. **Synthetic lone instrument.** A four-layer track where three layers drop out. Fullness falls to about a quarter.
+5. **Synthetic lone instrument.** A four-layer track where three layers drop out. Fullness falls to the remaining layer's share.
+5a. **Split invariance.** The same track analyzed with one of its layers divided into two. Fullness is unchanged, to within rounding, wherever both halves play.
+5b. **Quiet and loud.** Two synthetic tracks with the same structure, one with moves a quarter the size of the other's. The stored musical impact of the quiet track is about a quarter of the loud one's. It is not scaled up.
 6. **Synthetic key change.** A track that moves up a fifth for its last section. One key area boundary is found, within one bar, with key distance 1.
-7. **Fullness agreement.** On a real song, fullness over stems matches `fullness.py` output exactly when layers are set equal to stems.
+7. **Fullness agreement.** On a real song, fullness over stems matches `fullness.py` output exactly when layers are set equal to stems and every share is set equal.
 8. **Section naming.** On three real songs, the highest-prominence layer matches the part a listener names in at least 70% of sections.
 9. **Tap test.** On the same songs, with as many model events as taps, at least 70% of taps are matched.
 10. The same audio gives the same files, byte for byte.

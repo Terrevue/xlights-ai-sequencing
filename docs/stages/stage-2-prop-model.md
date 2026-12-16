@@ -25,7 +25,7 @@ One entry per prop, one per group, and one per family.
 
 ```json
 {
-  "theory_revision": 3,
+  "theory_revision": 6,
   "reference": {"position_ft": [0.0, 4.0, 62.0], "scale_ft_per_unit": 0.083},
   "props": [
     {
@@ -64,7 +64,7 @@ The numbers above are invented to show the shape of the file.
 2. **Pixel positions.** Get every pixel's position in feet.
 3. **Geometry per prop.** Center is the mean pixel position. Extent s is the largest distance between two pixels as seen from the reference position, so a deep prop seen end-on counts as small. Distance d is from the reference position to the center. For a wash fixture, center and extent come from its lit surface, not from the fixture.
 4. **Angles.** Angular size, elevation, and eccentricity from the vocabulary table. The display center, used for eccentricity, is the Ω-weighted mean direction of all props. It needs one extra pass because Ω depends on step 5.
-5. **Light.** E max = nodes × node output × brightness limit ÷ d², at full white. Node output is 1 for a standard pixel and the ratio of rated outputs for anything else. Ψ max = E max to the power of the across-prop β. Ω = Ψ max ÷ the sum over props. Rank from Ψ max.
+5. **Light.** E max = nodes × node output × brightness limit ÷ d², at full white. Node output is 1 for a standard pixel and the ratio of rated outputs for anything else. The standard pixel's output is read from the defaults file. A wash light's output is also multiplied by the surface reflectance from the defaults file. Fixtures found in the shipped fixture table need no entry from the user. Ψ max = E max to the power of the across-prop β. Ω = Ψ max ÷ the sum over props. Rank from Ψ max.
 6. **Density.** Main axis pixels is the pixel count along the direction of largest extent. ρ = main axis pixels ÷ θ.
 7. **Capabilities.** The four values in axiom O1. The level capability needs the dimmest usable drive level, from the defaults file. A single flood has no motion and no lit-area capability. A row of floods treated as a family has both, in coarse steps.
 8. **Flags.** Surface if ρ is at or above the threshold in O3. Motion if main axis pixels is at or above n min.
@@ -93,7 +93,7 @@ The numbers above are invented to show the shape of the file.
 ## Open decisions
 
 - **Eye height and reference position for cars against people on foot.** One position for now. A second output for the nearest and farthest viewing spots is the planned check.
-- **A table of fixture outputs.** Whether to ship rated outputs for common pixels and floods, so most users enter nothing.
+- **A table of fixture outputs.** Stage 1 now assumes a shipped table of common pixels and floods, so most users enter nothing. Which fixtures go in it, and from which datasheets, is open. The standard pixel's own output is still not set.
 - **Lit surface.** Whether a wash fixture's surface can be estimated from its position, aim, and beam angle, so it need not be drawn.
 - **Ambient light.** Street lights raise the dimmest usable level. Not modeled.
 - **Families.** Whether the family list should be an input, or derived from groups plus shape.
