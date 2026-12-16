@@ -1,10 +1,10 @@
 # Light sequencing theory: stage 1 axioms
 
-Dec 16, 2026 · Revision 6
+Dec 16, 2026 · Revision 7
 
 ## Purpose and scope
 
-This theory predicts which light sequencing choices will feel right for a given song on a given display. Stage 1 states 20 axioms. Each one carries a formula, its free parameters, a calibration test, and a result that would disprove it.
+This theory predicts which light sequencing choices will feel right for a given song on a given display. Stage 1 states 22 axioms. Each one carries a formula, its free parameters, a calibration test, and a result that would disprove it.
 
 The theory has four parts:
 
@@ -301,11 +301,21 @@ A kick on the beat (m = 2) fits a prop a quarter of the way up the weight rankin
 
 L is the prop length, n is beats per crossing, and f is the pulse shape.
 
-**Free parameters.** n, chosen from 1, 2, 4, or 8. Sync tolerance δ, start 45 ms when light lags sound and 125 ms when light leads. Both are broadcast detection thresholds.
+Speed follows the feel of the section, not its fastest notes. A slow intro takes slow motion even when quick notes sit inside it. The number of beats per crossing comes from the section's mean tension, and a heavy prop has a floor on how fast it may be crossed:
+
+```latex
+n = 2^{\operatorname{round}\left(3\,(1 - \bar{T}_s)\right)}, \qquad \frac{60\,n}{\text{BPM}} \;\ge\; t_{heavy} \cdot \hat{\Psi}
+```
+
+The first rule gives 8 beats per crossing in the calmest sections and 1 in the most tense. The second is the speed limit. The crossing time must be at least t heavy on the heaviest prop, and the limit relaxes in proportion to weight rank, down to the motion window of P3 on the lightest. When the first rule breaks the limit, n is doubled until it holds.
+
+At 128 BPM a beat lasts 0.47 seconds. In the most tense section the first rule gives n = 1. The heaviest prop then needs n = 2, a crossing of 0.94 seconds. A prop halfway down the ranking may keep n = 1.
+
+**Free parameters.** t heavy, the shortest crossing time on the heaviest prop. Start 0.9 seconds (guess, from one sequencer's report that a mega tree turning faster than about half a rotation per second looks frantic). n is no longer free. It follows from tension and the limit. Sync tolerance δ, start 45 ms when light lags sound and 125 ms when light leads. Both are broadcast detection thresholds.
 
 **Calibration.** Offset a chase from the beat in 10 ms steps until it looks early or late.
 
-**Falsified if.** Chase speeds unrelated to the tempo are rated as equally musical.
+**Falsified if.** Chase speeds unrelated to the tempo are rated as equally musical. Or motion matched to the fastest notes of a calm section is preferred to motion matched to its tension. Or the fastest crossing that still looks comfortable is the same on heavy and light props.
 
 ### M3. Register to elevation and size
 
@@ -452,7 +462,7 @@ No separate rule is needed to keep casting stable. A recast is a visual change, 
 
 **Calibration.** Paired comparisons of one section with the lead and a minor part swapped between a large and a small prop. Then a handoff rendered two ways: the old lead's prop dropping to background, against the same prop going fully dark.
 
-**Falsified if.** Swapped casts are preferred as often as matched casts. Or the handoff that goes fully dark while the bed still plays is preferred as often as the one that drops to background.
+**Falsified if.** Swapped casts are preferred as often as matched casts. Or the handoff that goes fully dark while the bed still plays is preferred as often as the one that drops to background. Or a cast that keeps every part on the same props for the whole song is preferred to one recast per section. Some sequencers hold that fixed view, so that the audience learns which prop is which instrument. If the test agrees with them, a persistence term is needed after all.
 
 ### O5. Casting cost
 
@@ -477,7 +487,7 @@ Overlapping terms cannot be given stable separate weights. Before fitting, measu
 
 ## Tracking axioms
 
-These three axioms score the display over time. They formalize the playbook's core principle and its first corollary: the lights are as full as the music, and every visual change has a musical change under it. T1 handles the slow shape of the song. T2 handles the moments. All three can be computed from a rendered sequence and the audio, with no knowledge of how the sequence was built.
+These five axioms score the display over time. They formalize the playbook's core principle and its first corollary: the lights are as full as the music, and every visual change has a musical change under it. T1 handles the slow shape of the song. T2 handles the moments. T3 handles repeats. T4 and T5 score the display as a whole: how much of it moves together on a beat, and how the size of its moving units grows over the song. All five can be computed from a rendered sequence and the audio, with no knowledge of how the sequence was built.
 
 ### T1. Fullness tracking
 
@@ -554,28 +564,78 @@ A busy passage that stops dead and swells on a big musical arrival scores well. 
 
 ### T3. Returns
 
-**Statement.** When material returns, the look returns. The look changes only as much as the music changed (playbook L8).
+**Statement.** When material returns, the look returns, a little deeper. The look changes as much as the music changed, plus a small lift for the repeat (playbook L8).
 
 ```latex
-C_{ret} = \operatorname{mean}_{(a,b)}\; \left\lvert D_v(a,b) - D_m(a,b) \right\rvert
+C_{ret} = \operatorname{mean}_{(a,b)}\; \left\lvert D_v(a,b) - \min\!\left(1,\; D_m(a,b) + h\right) \right\rvert
 ```
 
-The pairs (a, b) are passages the music analysis marks as the same material. D m is how different the two passages sound, from 0 for identical to 1 for unrelated. D v is how different they look, as the mean gap between their display-state curves after the two passages are aligned in time.
+The pairs (a, b) are passages the music analysis marks as the same material, where a is the most recent earlier occurrence of b. D m is how different the two passages sound, from 0 for identical to 1 for unrelated. D v is how different they look, as the mean gap between their display-state curves after the two passages are aligned in time.
 
-An unchanged return has D m near 0, so it must look the same. A lifted final chorus has a larger D m, so it earns a visible change of the same size.
+h is the lift. It follows from the first principle. Intensity is relative, so a look repeated exactly has less impact the second time. A return should echo the earlier look and add to it: more of the display, another layer, a stronger version of the same idea. It should not switch to a different idea. This also covers the two halves of one chorus, where the second half continues and deepens the first.
 
-**Free parameters.** None new.
+An unchanged return has D m near 0, so it should look the same apart from the lift. A lifted final chorus has a larger D m, so it earns a visible change of that size and the lift on top.
 
-**Calibration.** Paired comparisons of a second chorus that repeats the first chorus's look against one designed from scratch.
+With h at 0.1 and a return that sounds almost the same (D m = 0.05), an exact copy costs 0.13, a deepened return costs 0, and a redesign from scratch costs 0.55.
 
-**Falsified if.** The redesigned return is preferred as often as the repeated one.
+**Free parameters.** h, start 0.1 (guess). At 0 the rule is "an unchanged return looks the same".
+
+**Calibration.** Comparisons of a second chorus built three ways: an exact copy of the first chorus's look, the same look deepened, and one designed from scratch.
+
+**Falsified if.** The redesigned return is preferred as often as the repeated one. For h: if the exact copy is preferred as often as the deepened return, h is 0.
+
+### T4. Lockstep limit
+
+**Statement.** On an ordinary beat, only part of the display pulses together. The share of the display that moves in lockstep is limited, and the limit lifts only for moments that are important enough.
+
+```latex
+U_k = \sum_p \Omega_p \cdot \left[\,A_p(k) > a_{min}\,\right], \qquad C_{lock} = \operatorname{mean}_k\; \max\!\left(0,\; U_k - \max\!\left(I_k,\; U_{max}\right)\right)
+```
+
+k runs over the repeated moments at the beat level or faster. U is the share of the display whose props all show a pulse at that moment, within the sync tolerance of M2. I is the importance of the musical event at that moment, from L3.
+
+Every zone pulsing on every beat is the plainest sign of a sequence that was generated and not designed. Axiom O2 cannot see it, because O2 scores one prop at a time, and each prop can be under its own limit while the whole display throbs as one. The rule is to feature one thing and let the rest hold, answer, or rest.
+
+The limit applies only to pulses at the beat level or faster. Slower moves, such as a whole group swelling over a phrase, are not lockstep. T5 scores those.
+
+A full-display hit is still allowed where the music earns it. L3 already says the share of the display that answers an event equals its importance. T4 is the check on that from the render side.
+
+With U max at 0.4: the whole display pulsing on a kick of importance 0.03 costs 0.6. A single large prop of share 0.31 pulsing alone costs 0. The whole display hitting an event of importance 0.98 costs 0.02.
+
+**Free parameters.** U max, the share of the display that may pulse together on an ordinary beat. Its provisional value is the highest lockstep share that approved sequences sustain.
+
+**Calibration.** Paired comparisons of one passage: every prop pulsing on the beat, against one family pulsing while the others hold.
+
+**Falsified if.** The version with everything pulsing is preferred as often.
+
+### T5. Arc
+
+**Statement.** The units that move together are small when the music is sparse and large when it is full. Single props carry a verse. Large groups carry a chorus (playbook L1).
+
+```latex
+G_s = \sum_u \Omega_u^{\,2}, \qquad C_{arc} = 1 - \operatorname{corr}_{rank}\!\left(G_s,\; \bar{F}_s\right)
+```
+
+A unit is a set of props whose level and lit area rise and fall together through the section. Ω u is the display share of unit u. G is the grouping scale. It is near 0 when the display is many small independent units and 1 when the whole display moves as one. The correlation runs over the song's sections, by rank.
+
+Ten props of equal share moving independently give G = 0.1. Two groups of half the display each give 0.5. The whole display as one unit gives 1.
+
+The second half of the arc, depth late, needs no separate term. The lift in T3 already asks each return to add to the one before, so depth accumulates through the song.
+
+This axiom is among the more speculative. It rests on the playbook's rule and one other sequencer's report.
+
+**Free parameters.** None new. The threshold for "rise and fall together" is an implementation constant.
+
+**Calibration.** Paired comparisons of one song built two ways: grouping that grows with fullness, against the same looks with the grouping reversed, large groups in the verses and single props in the choruses.
+
+**Falsified if.** The reversed version is preferred as often.
 
 ### Sequence cost
 
 A whole sequence is scored by its casting cost plus its tracking cost:
 
 ```latex
-\text{Cost}_{seq} = \sum_{(L,p)} \text{Cost}_{cast}(L,p) + w_7 C_{track} + w_8 C_{imp} + w_9 C_{ret}
+\text{Cost}_{seq} = \sum_{(L,p)} \text{Cost}_{cast}(L,p) + w_7 C_{track} + w_8 C_{imp} + w_9 C_{ret} + w_{10} C_{lock} + w_{11} C_{arc}
 ```
 
 ```latex
@@ -586,7 +646,7 @@ The choice model applies to whole sequences as well as to single casting choices
 
 ## Parameter summary
 
-The table lists 49 parameters. They are not fitted together. Seven are fixed at published values and one is an artistic choice per song. The eight channel weights, four visual and four musical, are held at 1, and the four time constants are tied and fitted as one, until a test separates them. That leaves 30 values to fit, in five small blocks, each from its own data. A second table lists the implementation constants, which are parameters too.
+The table lists 54 parameters. They are not fitted together. Seven are fixed at published values and one is an artistic choice per song. The eight channel weights, four visual and four musical, are held at 1, and the four time constants are tied and fitted as one, until a test separates them. That leaves 35 values to fit, in five small blocks, each from its own data. A second table lists the implementation constants, which are parameters too.
 
 | Symbol | Axiom | Meaning | Start | Basis | Method |
 | --- | --- | --- | --- | --- | --- |
@@ -606,6 +666,7 @@ The table lists 49 parameters. They are not fitted together. Seven are fixed at 
 | λ | M1 | Impact ratio between metrical levels | 2 | Guess | Paired comparisons |
 | δ lag | M2 | Tolerance when light lags sound | 45 ms | Published, broadcast | Fixed. Staircase as a check |
 | δ lead | M2 | Tolerance when light leads sound | 125 ms | Published, broadcast | Fixed. Staircase as a check |
+| t heavy | M2 | Shortest crossing time on the heaviest prop | 0.9 s | Guess, from one sequencer's report | Staircase on a heavy and a light prop |
 | w φ, w θ | M3 | Elevation and size weights | 1 each | Direction published, size a guess | Logistic regression |
 | Palette | M4 | Ordered colors, home color first | Per song, with a default | Artistic choice | None |
 | a₁ to a₄ | M5 | Tension curve weights | 0.25 each | Guess | Linear regression |
@@ -617,15 +678,17 @@ The table lists 49 parameters. They are not fitted together. Seven are fixed at 
 | μ₁ to μ₄ | T2 | Musical channel weights | 1 each, held | Guess | Only if a test calls for it |
 | η | T2 | Range compensation between quiet and loud songs | 0.5 | Guess | Peak impact of approved sequences across songs |
 | g imp | T2 | Share of the display's possible impact reached at a song's biggest moments | From approved sequences | Provisional, from existing work | Version pairs, when there are enough |
-| w₇ to w₉ | Sequence cost | Tracking cost weights | 1 each, held for now | Guess | Logistic regression on version pairs, when there are enough |
+| h | T3 | Lift expected on a return | 0.1 | Guess | Copy, deepen, redesign comparison |
+| U max | T4 | Share of the display that may pulse together on an ordinary beat | From approved sequences | Provisional, from existing work | Paired comparisons |
+| w₇ to w₁₁ | Sequence cost | Tracking cost weights | 1 each, held for now | Guess | Logistic regression on version pairs and ratings, when there are enough |
 
 The five fitting blocks, with what each fits:
 
-1. **Tracking.** w₇ to w₉, g full, g imp, and η, from version pairs and approved sequences. The pairs in hand today are too few and too clustered to fit these, so the weights stay at 1 and the pairs serve as a pass or fail check.
+1. **Tracking.** w₇ to w₁₁, g full, g imp, η, h, and U max, from version pairs, ratings, and approved sequences. The pairs in hand today are too few and too clustered to fit these, so the weights stay at 1 and the pairs serve as a pass or fail check.
 2. **Importance.** b₁, b₂, the minimum hold, and W, from section naming and the tap test.
 3. **Tension.** a₁ to a₄, from slider ratings.
 4. **Casting.** λ, g, w φ, w θ, and w₁ to w₆, from paired clips on the preview, after overlapping terms are reduced.
-5. **Perception.** τ, κ, S max, the across-prop β, ρ s, and n min, from staircases and matching on the real lights. This block is a refinement. Until it runs, these stay at their starting values.
+5. **Perception.** τ, κ, S max, the across-prop β, ρ s, n min, and t heavy, from staircases and matching on the real lights. This block is a refinement. Until it runs, these stay at their starting values.
 
 ### Implementation constants
 
@@ -641,6 +704,8 @@ These are not fitted, but they are parameters all the same. A result can depend 
 | Eye height | Elevation | 4 ft (guess, a seated driver) |
 | Sound-kind distance | Rarity in L3 | Not yet set |
 | Impact peak threshold | Which moments T2 compares | Not yet set |
+| Pulse threshold | a min in T4: when a prop counts as pulsing | Not yet set |
+| Unit threshold | T5: when props count as moving together | Not yet set |
 | Percentile for a song's big moments | P in T2 | 95th |
 | Reference onset rate | Activity y₂ | 8 per second (guess, sixteenth notes at 120 BPM) |
 | Loudness weighting | Layer share s | The K-weighting used in broadcast loudness measurement |
@@ -703,8 +768,8 @@ Eleven gaps remain in stage 1, and the first one blocks realistic starting value
 - **Viewer spread.** Viewers in cars and on foot see different angles. The plan is to compute at the reference position, then check the nearest and farthest spots.
 - **Hue and brightness.** P1 weights colors by luminance. Saturated colors also look brighter than their luminance predicts, and that is not yet modeled.
 - **Prop interactions.** A bright prop beside a dim one changes how the dim one reads. No axiom covers this yet.
-- **The arc.** The playbook reserves something for the peak that no other section gets (L1). T1 rewards matching the music section by section, but nothing yet rewards holding a look back.
-- **Texture and palette rules.** "Large props must never look solid" and "one colour scheme across the yard" are playbook rules with measurements in the review scripts. They are not yet axioms. Many past rejections were for texture, color, or the matrices and not for tracking. If the tally of rejection reasons confirms that, these are the first axioms to add.
+- **The arc.** T5 and the lift in T3 cover growth: larger units and more depth as the song goes on. The playbook also reserves something for the peak that no other section gets (L1). Nothing yet rewards holding one look back for a single moment.
+- **Texture and palette rules.** "Large props must never look solid" and "one colour scheme across the yard" are playbook rules with measurements in the review scripts. They are not yet axioms. Many past rejections were for texture, color, or the matrices and not for tracking. If the tally of rejection reasons confirms that, these are the first axioms to add. A second sequencer reports the same thing independently: a static wash on a big prop reads flat, and it needs motion or texture.
 - **Too few independent comparisons.** The existing version pairs can check the tracking terms but cannot fit their weights.
 - **One target for fullness.** g full assumes a single ratio between visual and musical fullness holds across looks. A display of solid fills and a display of sparse sparkles may need different targets. If so, lit area should be measured as the share of a prop's extent that is covered, not the share of its pixels.
 - **Identity.** The playbook's L0 (imagery, signature looks, lyrics) is outside the theory. It stays a human or planning decision.
@@ -712,6 +777,8 @@ Eleven gaps remain in stage 1, and the first one blocks realistic starting value
 - **One viewer.** The first defaults are fitted to one person's judgments. Other viewers may weigh the terms differently, so later fits should pool more people.
 
 No further revision of these axioms is planned until the scoring mode has run on at least one real song. Three formulas in earlier revisions contradicted the document's own examples, and each would have been caught by running it. Revision 6 closes the last findings from the review of revision 5, and each of its changed formulas was run on toy numbers before it was written down. It has still not been run on a real song.
+
+Revision 7 adds four rules drawn from another sequencer's published working notes. They are new formulas, checked on toy numbers only, and they wait on the same real run as the rest.
 
 The remaining stages build on these axioms:
 
@@ -738,5 +805,6 @@ These sources back the published starting values and the mapping directions.
 - [Plomp and Levelt, 1965](https://www.mpi.nl/publications/item66382/tonal-consonance-and-critical-bandwidth): roughness and critical bandwidth (M5).
 - [ITU-R BS.1770](https://www.itu.int/rec/R-REC-BS.1770): the K-weighting used for layer shares (T1).
 - [Krumhansl and Kessler, 1982](https://static1.squarespace.com/static/61509123dbba3159acb3709f/t/615093380580ec0880020ca5/1380667475029/KrumhanslKessler1982TracingPerceviedTonalOrg-SpatialRep-Keys.pdf): key profiles for harmonic distance (M5).
+- A community sequencer's published instructions for AI-assisted xLights sequencing, December 2026: the reports behind the lockstep limit (T4), the speed limit on heavy props (M2), deepening on returns (T3), grouping that grows with the song (T5), and the fixed-cast view tested in O4. Restated here, not quoted.
 - [Schoeffler and others, 2013](https://archives.ismir.net/ismir2013/paper/000059.pdf): summary of Huron's finding that listeners count up to three concurrent voices (L1).
 - [Siedenburg and others, 2021](https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2021.608684/full): voice tracking degrades less with more voices when timbres differ (L1).

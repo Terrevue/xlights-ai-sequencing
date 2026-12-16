@@ -34,6 +34,8 @@ Every judgment is one line in a JSON Lines file, so files can be appended and me
 {"type": "section_lead", "song": "parade", "section": 4, "named": "snare roll", "rater": "cb"}
 {"type": "tap", "song": "parade", "time": 212.9, "rater": "cb"}
 {"type": "tension", "song": "parade", "file": "ratings/parade_cb.npy", "rater": "cb"}
+{"type": "rating", "song": "parade", "version": "v13", "section": 4, "effect_id": "E17", "rater": "cb",
+ "score": 7, "verdict": "major_polish", "problem": "render", "note": "ring too small to see"}
 {"type": "staircase", "test": "salience_limit", "prop": "Megatree", "bpm": 128,
  "reversals": [0.42, 0.31, 0.38, 0.33], "rater": "cb"}
 ```
@@ -43,6 +45,17 @@ Three rules for version pairs:
 - **Labels are explicit.** `rejected` and `approved` name the versions. Version numbers say nothing about the verdict. A later version can be the one that was dropped.
 - **Reasons are coded.** `reasons` takes one or more of: `fullness`, `pacing`, `timing`, `casting`, `texture`, `color`, `imagery`, `matrices`, `other`. The free-text note is kept beside it. "Too busy" and "too flat" are pacing.
 - **A test uses only the pairs it can measure.** The tracking terms are checked against pairs coded `fullness`, `pacing`, or `timing`. A version rejected for its texture is no evidence about tracking either way.
+
+## Ratings from ordinary work
+
+Version pairs are scarce and mix many changes. A rating sheet gives cleaner data and costs the person sequencing nothing extra, because it is how they would give feedback anyway. The idea comes from another sequencer's published workflow.
+
+- **Every effect or look carries an ID** in the build, and a timing track labels each section with its IDs.
+- **Each ID gets a score from 1 to 10 and a verdict:** `no_edits`, `minor_polish`, `major_polish`, `rework`, `replace`, or `delete`.
+- **Score and verdict together say what kind of problem it is.** A low score with a gentle verdict means the idea is right and the render is wrong. A high score with a harsh verdict means it renders well and is the wrong choice for that spot. The `problem` field records which: `render` or `idea`. Only `idea` ratings are evidence about the theory.
+- **A style sampler is a designed experiment.** One section built several ways, each rated, gives comparisons that differ in one choice. That is the data the casting block needs and version pairs cannot supply.
+
+Ratings are grouped by song and rater like every other judgment, and stay private with the rest.
 
 ## Where the data lives
 
@@ -86,7 +99,7 @@ Fitting begins when pairs exist for enough songs that no two songs supply most o
 
 `defaults.json` holds, for every parameter: the value, whether it is published, fitted, or still a guess, the block that set it, the number of judgments behind it, an interval from resampling, and the date.
 
-The report states, for each of the 20 axioms, one of: passed its test, failed its test, or not yet tested. A parameter still at its starting value is reported as a guess, never as a result.
+The report states, for each of the 22 axioms, one of: passed its test, failed its test, or not yet tested. A parameter still at its starting value is reported as a guess, never as a result.
 
 The report also gives the tally of rejection reasons. It is the best guide to what the theory should cover next. If most rejections are for texture, color, or the matrices, those gaps come before any refinement of tracking.
 

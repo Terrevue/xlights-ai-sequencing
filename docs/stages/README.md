@@ -2,7 +2,7 @@
 
 Draft for review. Nothing in this folder is implemented as specified. Each stage file says which existing scripts already cover part of it.
 
-These drafts turn the stage 1 axioms (`../Light sequencing theory stage 1 axioms.md`, revision 6) into buildable specifications. They exist to settle interfaces and scope before code is written, so that work on different stages does not drift apart.
+These drafts turn the stage 1 axioms (`../Light sequencing theory stage 1 axioms.md`, revision 7) into buildable specifications. They exist to settle interfaces and scope before code is written, so that work on different stages does not drift apart.
 
 ## What each stage does
 
@@ -69,4 +69,6 @@ These are the places where a reasonable reading of stage 1 leads to the wrong bu
 13. **Visual fullness has a target below 1.** A display that reads as full is rarely a solid fill. T1 compares the lights with g full × musical fullness.
 14. **A node is not always a pixel.** A flood is one node with the output of many pixels, lighting a whole wall.
 15. **Version order is not verdict order.** A later version is not always the approved one. Pairs carry explicit labels.
-16. **The numbers are flags.** As in the playbook, every score points at a passage to look at. None of them proves that a sequence looks good.
+16. **Lockstep is about beats.** T4 limits how much of the display pulses together at the beat level or faster. A whole group swelling over a phrase is not lockstep.
+17. **A return is not a copy.** T3 expects the earlier look plus a small lift. An exact copy scores slightly worse than a deepened return, and a redesign scores much worse.
+18. **The numbers are flags.** As in the playbook, every score points at a passage to look at. None of them proves that a sequence looks good.
