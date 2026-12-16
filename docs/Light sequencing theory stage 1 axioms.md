@@ -1,6 +1,6 @@
 # Light sequencing theory: stage 1 axioms
 
-Dec 16, 2026 · Revision 5
+Dec 16, 2026 · Revision 6
 
 ## Purpose and scope
 
@@ -19,7 +19,7 @@ One principle runs under all of it: **intensity is relative**. In the music and 
 
 Starting values are published figures where research exists and stated guesses where it does not.
 
-The theory is built to need very little from the person using it. They supply a layout, a song, and one real distance. Any flood or wash light also needs its rated output and the surface it lights, entered once. Everything else about the display is computed. The perception constants and the taste weights ship as defaults, fitted once by the maintainers and published with the theory.
+The theory is built to need very little from the person using it. They supply a layout, a song, and one real distance. Any flood or wash light also needs its rated output and the surface it lights, entered once, unless the fixture is in the shipped table of common fixtures. Everything else about the display is computed. The perception constants and the taste weights ship as defaults, fitted once by the maintainers and published with the theory.
 
 Like music theory, this gives constraints and defaults, not taste. It explains why a choice fails more reliably than it says what to create.
 
@@ -38,7 +38,7 @@ Every prop quantity is computed for one reference viewing position, as angles an
 | Angular size | θ | 2 × atan(s / 2d), for largest dimension s at distance d | degrees |
 | Distance | d | Reference position to the prop's center, from the layout and one real distance that sets its scale | feet |
 | Relative luminance | Y | Brightness of a color at a drive level, after gamma (axiom P1) | 0 to 1 |
-| Node output | o | Light output of one node relative to one standard pixel. 1 for a standard pixel. For a flood, its rated output divided by a standard pixel's | relative |
+| Node output | o | Light output of one node relative to one standard pixel. 1 for a standard pixel. For a flood, its rated output divided by a standard pixel's, times the reflectance of the surface it lights | relative |
 | Illuminance at the eye | E | Computed: lit node count × o × Y × the controller's brightness limit ÷ d² | relative |
 | Perceived weight | Ψ | E raised to the power β (axiom P1). Ψ max is its value at full white with every pixel lit | relative |
 | Display share | Ω | The prop's Ψ max divided by the sum of Ψ max over all props | 0 to 1, sums to 1 |
@@ -54,7 +54,7 @@ Only relative illuminance matters, because display share is a ratio.
 
 A node is not always a pixel. A flood is one node in the layout and may put out as much light as dozens of pixels, spread across a wall. Counting nodes alone would give it almost no display share. Two things correct this:
 
-- **Output.** Node output o comes from the fixture's rated output, in lumens where known and in watts otherwise.
+- **Output.** Node output o comes from the fixture's rated output, in lumens where known and in watts otherwise. The standard pixel's own output is an implementation constant, so the ratio is defined. A wash light reaches the eye by reflection, so its output is also multiplied by the reflectance of the lit surface, another constant.
 - **Size.** A wash fixture's angular size is the surface it lights, not the fixture. The layout does not record that surface, so it is entered once per fixture.
 
 ### Display state
@@ -93,6 +93,7 @@ The song is read as layers and events (axioms L1 to L3). A stem from a source se
 | --- | --- | --- | --- |
 | Energy | e(t) | Perceived loudness of the layer over time | 0 to 1 |
 | Relative level | ℓ | The layer's loudness relative to its own loud level (its 95th percentile while audible) | 0 to 1 |
+| Layer share | s | The layer's share of the song's sound: its loudness-weighted energy at its loud level, divided by the sum over all layers | 0 to 1, sums to 1 |
 | Register | r | Spectral centroid on a log frequency scale | 0 (low) to 1 (high) |
 | Rate | ν | Onsets per second | Hz |
 | Sustain | u | 0 for percussive hits, 1 for held sounds | 0 to 1 |
@@ -100,7 +101,7 @@ The song is read as layers and events (axioms L1 to L3). A stem from a source se
 | Prominence | π | The layer's share of the listener's attention in a section (axiom L2) | 0 to 1, sums to 1 |
 | Event importance | I | How much a single moment stands out (axiom L3) | 0 to 1 |
 | Tension | T(t) | Song-level tension (axiom M5) | 0 to 1 |
-| Musical fullness | M(t) | Mean relative level over all of the song's layers. A layer that is silent at that moment counts as 0 (axiom T1) | 0 to 1 |
+| Musical fullness | M(t) | The relative level of every layer in the song, weighted by layer share and summed. A layer that is silent at that moment counts as 0 (axiom T1) | 0 to 1 |
 
 ### Musical state
 
@@ -109,11 +110,13 @@ The music has a state too, with four channels that mirror the display state. Int
 | Channel | Symbol | Definition |
 | --- | --- | --- |
 | Level | y₁ | Musical fullness M |
-| Activity | y₂ | Onsets per second across the mix, relative to the song's own busy level |
+| Activity | y₂ | Onsets per second across the mix, divided by a fixed reference rate and capped at 1 |
 | Timbre | y₃ | Which sounds are playing: the spectral shape of the mix. A change of lead moves this channel even when loudness does not change |
 | Harmony | y₄ | The key and chord content, as a pitch-class profile |
 
-Level and activity are numbers. Timbre and harmony are profiles, and what matters is how far the current profile is from the recent one, scaled 0 to 1 within the song.
+Level and activity are numbers. Timbre and harmony are profiles, and what matters is how far the current profile is from the recent one. That distance is 1 minus the cosine similarity of the two profiles, which runs from 0 for the same shape to 1 for shapes with nothing in common.
+
+Every channel is on a fixed scale, the same for every song. None is ranked against the song's own range. A quiet song therefore makes smaller moves than a loud one, and axiom T2 decides how much of that difference the lights should follow.
 
 ## Layer and event axioms
 
@@ -327,20 +330,22 @@ A held bass note or a low pad wants a large prop. A kick drum is just as low, bu
 **Statement.** Distance from the home color tracks how far the current section is, musically, from the song's home section, and stays inside the song's palette. This is the most speculative axiom.
 
 ```latex
-j = \operatorname{round}\!\left((K_c - 1)\cdot\frac{D_m(s,\,\text{home})}{D_{song}}\right), \qquad \text{color} = c_j
+j = \operatorname{round}\!\left((K_c - 1)\cdot\frac{q_w}{W - 1}\right), \qquad \text{color} = c_j
 ```
 
-The palette is an ordered list of K c colors, from the home color c₀ to the most distant color. The home section is the world the song spends the most time in. D m is the same musical distance T3 uses: how different two passages sound, from their timbre, harmony, and level. D song is the largest distance from home that occurs in this song, so the farthest section always reaches the far end of the palette.
+The palette is an ordered list of K c colors, from the home color c₀ to the most distant color. A world is a set of sections that share their material, such as every verse. The home world is the one the song spends the most time in. The song's W worlds are put in order of their musical distance from home, and q is a world's place in that order, from 0 for home to W − 1 for the farthest. The musical distance is the D m that T3 uses: how different two passages sound, from their timbre, harmony, and level.
+
+The order is used, not the raw distance. A chorus and a bridge can sit equally far from the verse and still sound nothing like each other. Placed by raw distance they would share a color. Placed by order they take neighboring colors, as long as the palette has enough of them. With fewer colors than worlds, the worlds nearest each other in the order share a color. The farthest world always takes the far end of the palette. A song with a single world stays on the home color.
 
 A key change is one way to be far from home, and it counts through the harmony part of the distance. A bridge in the home key is another. A song that never changes key still gets palette steps, because its sections still differ.
 
 Color changes only at section boundaries and key-area boundaries, never chord by chord. That keeps the playbook rule that color belongs to the song's world.
 
-The palette is optional. Without one, a default palette is used. Choosing a palette for a song, and overriding the color of any section, remain artistic choices.
+The palette is optional. Without one, the default palette in the defaults file is used. It starts as three colors spaced evenly around the hue circle (guess). Choosing a palette for a song, and overriding the color of any section, remain artistic choices.
 
 **Free parameters.** The palette and its order, an artistic choice per song, with a default.
 
-**Calibration.** Paired comparisons of one song: palette steps that follow musical distance, against the same number of steps at the same boundaries in random order.
+**Calibration.** Paired comparisons of one song: palette steps that follow the order of musical distance, against the same colors given to the same worlds in random order.
 
 **Falsified if.** The random order is preferred as often.
 
@@ -369,10 +374,10 @@ These five axioms decide which prop carries which layer. They are where demand m
 **Statement.** A layer can only be carried by props whose headroom, in the fractions the layer is given, covers the layer's demand. Headroom is the prop's share of the display, spent through whichever channels the prop has.
 
 ```latex
-C_{cap} = \max\left(0,\; g\,\pi_L\,F_s\,\Delta e_L - \sum_p f_{L,p}\,H_p\right), \qquad H_p = \Omega_p \cdot \frac{\sum_j \alpha_j c_j}{\sum_j \alpha_j}
+C_{cap} = \max\left(0,\; g\,\pi_L\,F^{pk}_s\,\Delta e_L - \sum_p f_{L,p}\,H_p\right), \qquad H_p = \Omega_p \cdot \frac{\sum_j \alpha_j c_j}{\sum_j \alpha_j}
 ```
 
-The sum runs over the props the layer is cast on, and f is the layer's cast fraction on each. Demand is the layer's energy swing Δe scaled by its prominence π and by the section's peak musical fullness F. A full swing in the lead of a full chorus asks for a large share of the display. The same swing in a minor part, or in a lone instrument, asks for little.
+The sum runs over the props the layer is cast on, and f is the layer's cast fraction on each. Demand is the layer's energy swing Δe scaled by its prominence π and by F pk, the section's peak musical fullness. The peak is used here, and not the mean that O4 uses, because capacity has to cover the section's largest moment. A full swing in the lead of a full chorus asks for a large share of the display. The same swing in a minor part, or in a lone instrument, asks for little.
 
 c is the prop's capability in each channel:
 
@@ -426,10 +431,10 @@ The vocabulary term C voc is 1 when an effect needs a capability the prop lacks,
 **Statement.** Fullness sets how much of the display is in use. Prominence sets how that part is divided among the layers (playbook L2: the dominant part gets the most visible props). Props carry stacks, so a layer takes a fraction of each prop it plays on.
 
 ```latex
-C_{prom} = \left\lvert \pi_L \cdot F_s - \sum_p f_{L,p}\,\Omega_p \right\rvert, \qquad \sum_L f_{L,p} \le 1
+C_{prom} = \left\lvert \pi_L \cdot \bar{F}_s - \sum_p f_{L,p}\,\Omega_p \right\rvert, \qquad \sum_L f_{L,p} \le 1
 ```
 
-F is the section's mean musical fullness. Prominence sums to 1 over the layers, so the cast shares sum to F, not to 1. In a full chorus nearly the whole display is cast. In a sparse verse most of it is left uncast.
+F̄ is the section's mean musical fullness. Prominence sums to 1 over the layers, so the cast shares sum to F̄, not to 1. In a full chorus nearly the whole display is cast. In a sparse verse most of it is left uncast.
 
 The term works in both directions. A lead given a sliver of a small prop is under-cast. A minor part given all of the megatree is over-cast.
 
@@ -437,7 +442,7 @@ A prop is never simply "the vocal prop". Take a megatree whose highlight is the 
 
 - The megatree keeps its background. Its highlight ends, so the megatree recedes without going dark.
 - The arches take the guitar as their highlight.
-- If the guitar is alone in the song, its prominence is 1 but fullness is low: one layer sounding out of four gives a fullness near a quarter. The guitar's target is then about a quarter of the display, and nothing else is cast.
+- If the guitar is alone in the song, its prominence is 1 but fullness is low. Fullness is then the guitar's own layer share, perhaps a fifth of the song's sound. The guitar's target is about a fifth of the display, and nothing else is cast.
 
 Because prominence is per section, casting is per section. A part can hold a large fraction of the largest props in one section and a small fraction of small ones in the next.
 
@@ -479,26 +484,30 @@ These three axioms score the display over time. They formalize the playbook's co
 **Statement.** Over phrases and sections, how much of the display is lit, and how brightly, follows how full the music is.
 
 ```latex
-M(t) = \operatorname{mean}_{L}\; \ell_L(t), \qquad V(t) = \sum_{p} \Omega_p \cdot \frac{x_{1,p}(t) + x_{4,p}(t)}{2}
+M(t) = \sum_{L} s_L\,\ell_L(t), \qquad V(t) = \sum_{p} \Omega_p \cdot \frac{x_{1,p}(t) + x_{4,p}(t)}{2}
 ```
 
 ```latex
-C_{track} = 1 - \frac{1}{2}\sum_{s \in \{\text{phrase},\,\text{section}\}} \rho_c\!\left(M_s, V_s\right), \qquad \rho_c(a,b) = \frac{2\,\operatorname{cov}(a,b)}{\operatorname{var}(a) + \operatorname{var}(b) + (\bar{a} - \bar{b})^2}
+C_{track} = 1 - \frac{1}{2}\sum_{s \in \{\text{phrase},\,\text{section}\}} \rho_c\!\left(g_{full}\,M_s,\; V_s\right), \qquad \rho_c(a,b) = \frac{2\,\operatorname{cov}(a,b)}{\operatorname{var}(a) + \operatorname{var}(b) + (\bar{a} - \bar{b})^2}
 ```
 
 M s and V s are the two curves averaged over windows of one phrase and one section.
 
-ρ c is the concordance coefficient. Plain correlation only asks whether the two curves rise and fall together, so a display that is uniformly too dim, or lit nearly full all song, would score as well as one that matches. Concordance also penalizes a gap in overall amount and in range. The two curves share a scale for this purpose: M is the share of the song's layers sounding at their loud level, and V is the share of the display lit at its level.
+Musical fullness weights each layer by its share of the song's sound. This makes it independent of how finely the analysis divides the song. Splitting one layer into two leaves fullness unchanged while both play, because the two new shares add up to the old one. A plain mean over layers does not have this property: one instrument alone would score a quarter with four layers found and a seventh with seven. The shares use loudness-weighted energy, which adds when parts are combined.
+
+ρ c is the concordance coefficient. Plain correlation only asks whether the two curves rise and fall together, so a display that is uniformly too dim, or lit nearly full all song, would score as well as one that matches. Concordance also penalizes a gap in overall amount and in range.
+
+g full is the visual fullness a display should reach when the music is completely full. It is below 1 because a display that reads as full is rarely a solid fill. A chase or a sparkle that covers a prop lights well under half its pixels. Without the gain, concordance would call every textured look too dim and would score a solid fill as the ideal.
 
 Visual fullness counts level and lit area only. Motion and color are left out on purpose. A passage does not become fuller by moving faster, and a display that stops moving to swell has not emptied. Those moves are intensity, and T2 scores them.
 
 The playbook allows three departures: anticipation, holding back, and meaning over loudness. Each must be written in the plan. The windows they cover are left out of the calculation.
 
-**Free parameters.** None new.
+**Free parameters.** g full. Its provisional value is the visual fullness that approved sequences reach in their fullest sections, divided by the musical fullness of those sections.
 
 **Calibration.** Compute C track for labeled pairs of versions of the same song, one rejected and one approved, using only pairs whose rejection was about fullness or pacing.
 
-**Falsified if.** Approved versions track no better than the rejected versions they are paired with. Or plain correlation separates approved from rejected versions better than concordance does, which would mean the absolute amount does not matter to the viewer.
+**Falsified if.** Approved versions track no better than the rejected versions they are paired with. Or plain correlation separates approved from rejected versions better than concordance does, which would mean the absolute amount does not matter to the viewer. Or g full differs widely from one approved sequence to the next, which would mean no single target exists.
 
 ### T2. Impact matching
 
@@ -509,14 +518,24 @@ A^{M}(t) = \sqrt{\sum_{j=1}^{4} \mu_j\, d_j(t)^2}, \qquad A^{V}(t) = \frac{1}{A_
 ```
 
 ```latex
-C_{imp} = \operatorname{mean}_k \left\lvert A^{V}_k - g_{imp}\,\hat{A}^{M}_k \right\rvert
+\hat{A}^{M}(t) = \min\!\left(1,\; \frac{A^{M}(t)}{\sqrt{\textstyle\sum_j \mu_j}\;\cdot P^{\,\eta}}\right), \qquad C_{imp} = \operatorname{mean}_k \left\lvert A^{V}_k - g_{imp}\,\hat{A}^{M}_k \right\rvert
 ```
 
 d j is how far musical channel j has moved from its own recent baseline: level, activity, timbre, and harmony. A lead handing to another at the same loudness moves level and activity very little and moves timbre a great deal, so the recast that answers it has a musical cause.
 
 A p is the impact of prop p from P2. A max is the largest value the sum can take, so visual impact runs from 0 to 1 as a share of everything the display could do at once. It is not ranked against itself. A display that is uniformly timid, or uniformly frantic, therefore scores badly even when its peaks line up with the music.
 
-The hat ranks musical impact within its own song, by dividing by its 95th percentile and capping at 1. g imp is the share of the display's possible impact that the song's biggest moments should reach.
+The square root of the summed weights is the largest value musical impact can take, so dividing by it puts musical impact on a fixed 0 to 1 scale, the same for every song. P is the 95th percentile of that scaled impact within the song: how big this song's big moments are.
+
+η is the range compensation. It sets how far a quiet song is scaled up toward a loud one:
+
+- **η = 0.** No compensation. A ballad whose biggest moment is a quarter the size of a dance track's gets a quarter of the visual response.
+- **η = 1.** Full compensation. Every song's biggest moment gets the same visual response, however small the musical move.
+- **In between.** The ballad's climax still reads as its climax, but the display does not hit as hard as it would for the dance track.
+
+With η at 0.5, a song whose big moments measure 0.6 has them scaled to 0.77. A song whose big moments measure 0.15 has them scaled to 0.39, about half as much.
+
+g imp is the share of the display's possible impact that the biggest moment of the most dynamic song should reach.
 
 k runs over the moments where either curve peaks above a set threshold, and the two are compared within the sync tolerance of M2.
 
@@ -527,11 +546,11 @@ The cost has two halves, reported separately:
 
 A busy passage that stops dead and swells on a big musical arrival scores well. The motion channel falls far from its baseline and the level channel rises far from its own, so the visual impact is large at a moment when the musical impact is large.
 
-**Free parameters.** μ₁ to μ₄, the musical channel weights. Start 1 each, and held at 1 until a test separates them. g imp. Its provisional value is the level approved sequences reach at their songs' biggest moments.
+**Free parameters.** μ₁ to μ₄, the musical channel weights. Start 1 each, and held at 1 until a test separates them. g imp. Its provisional value is the level approved sequences reach at their songs' biggest moments. η, start 0.5 (guess).
 
-**Calibration.** Compute both halves for the same labeled version pairs as T1. Then inspect the passages a viewer called "too busy" and "too flat".
+**Calibration.** Compute both halves for the same labeled version pairs as T1. Then inspect the passages a viewer called "too busy" and "too flat". For η, take the approved sequences of a quiet song and a loud one and compare the peak visual impact of each with the size of its song's big moments. η is the slope of that relation on a log scale, subtracted from 1.
 
-**Falsified if.** Passages called "too busy" score no higher on the unexplained half than passages that drew no complaint. Or passages called "too flat" score no higher on the missed half.
+**Falsified if.** Passages called "too busy" score no higher on the unexplained half than passages that drew no complaint. Or passages called "too flat" score no higher on the missed half. For η: if approved sequences of quiet and loud songs peak at the same visual impact, η is 1 and the fixed scale adds nothing. If their peaks are in proportion to the music, η is 0.
 
 ### T3. Returns
 
@@ -567,7 +586,7 @@ The choice model applies to whole sequences as well as to single casting choices
 
 ## Parameter summary
 
-The table lists 47 parameters. They are not fitted together. Seven are fixed at published values and one is an artistic choice per song. The eight channel weights, four visual and four musical, are held at 1, and the four time constants are tied and fitted as one, until a test separates them. That leaves 28 values to fit, in five small blocks, each from its own data. A second table lists the implementation constants, which are parameters too.
+The table lists 49 parameters. They are not fitted together. Seven are fixed at published values and one is an artistic choice per song. The eight channel weights, four visual and four musical, are held at 1, and the four time constants are tied and fitted as one, until a test separates them. That leaves 30 values to fit, in five small blocks, each from its own data. A second table lists the implementation constants, which are parameters too.
 
 | Symbol | Axiom | Meaning | Start | Basis | Method |
 | --- | --- | --- | --- | --- | --- |
@@ -594,13 +613,15 @@ The table lists 47 parameters. They are not fitted together. Seven are fixed at 
 | ρ s | O3 | Surface density threshold | 2 pixels per degree | Guess | Readability test |
 | n min | O3 | Minimum motion steps | 8 | Guess | Readability test |
 | w₁ to w₆ | O5 | Casting cost weights | 1 each | Guess | Logistic regression on clips |
+| g full | T1 | Visual fullness reached when the music is completely full | From approved sequences | Provisional, from existing work | Version pairs, when there are enough |
 | μ₁ to μ₄ | T2 | Musical channel weights | 1 each, held | Guess | Only if a test calls for it |
+| η | T2 | Range compensation between quiet and loud songs | 0.5 | Guess | Peak impact of approved sequences across songs |
 | g imp | T2 | Share of the display's possible impact reached at a song's biggest moments | From approved sequences | Provisional, from existing work | Version pairs, when there are enough |
 | w₇ to w₉ | Sequence cost | Tracking cost weights | 1 each, held for now | Guess | Logistic regression on version pairs, when there are enough |
 
 The five fitting blocks, with what each fits:
 
-1. **Tracking.** w₇ to w₉ and g imp, from version pairs. The pairs in hand today are too few and too clustered to fit these, so the weights stay at 1 and the pairs serve as a pass or fail check.
+1. **Tracking.** w₇ to w₉, g full, g imp, and η, from version pairs and approved sequences. The pairs in hand today are too few and too clustered to fit these, so the weights stay at 1 and the pairs serve as a pass or fail check.
 2. **Importance.** b₁, b₂, the minimum hold, and W, from section naming and the tap test.
 3. **Tension.** a₁ to a₄, from slider ratings.
 4. **Casting.** λ, g, w φ, w θ, and w₁ to w₆, from paired clips on the preview, after overlapping terms are reduced.
@@ -620,13 +641,18 @@ These are not fitted, but they are parameters all the same. A result can depend 
 | Eye height | Elevation | 4 ft (guess, a seated driver) |
 | Sound-kind distance | Rarity in L3 | Not yet set |
 | Impact peak threshold | Which moments T2 compares | Not yet set |
-| Percentile for ranking musical impact | T2 | 95th |
+| Percentile for a song's big moments | P in T2 | 95th |
+| Reference onset rate | Activity y₂ | 8 per second (guess, sixteenth notes at 120 BPM) |
+| Loudness weighting | Layer share s | The K-weighting used in broadcast loudness measurement |
+| Standard pixel output | Node output o | Not yet set. One common 12 mm RGB pixel at full white, from its datasheet |
+| Surface reflectance | Node output o for wash lights | 0.5 (guess) |
+| Default palette | M4 | Three colors spaced evenly around the hue circle (guess) |
 
 ## Who supplies what
 
 The inputs fall into three groups, and only the first involves the person using the theory.
 
-- **Supplied by the user.** The xLights layout, the song, and one real distance that sets the layout's scale, such as from the house to the street. For each flood or wash light, its rated output and the surface it lights. A palette is optional.
+- **Supplied by the user.** The xLights layout, the song, and one real distance that sets the layout's scale, such as from the house to the street. For each flood or wash light that is not in the shipped fixture table, its rated output. For each wash light, the surface it lights. A palette is optional.
 - **Computed per display.** Every prop quantity: distance, angular size, elevation, eccentricity, pixel density, illuminance, perceived weight, display share, and headroom.
 - **Shipped as defaults.** The perception constants and the fitted weights in the parameter summary.
 
@@ -671,7 +697,7 @@ The perception block needs the real display at night, from the reference positio
 
 ## Open questions and next stages
 
-Ten gaps remain in stage 1, and the first one blocks realistic starting values.
+Eleven gaps remain in stage 1, and the first one blocks realistic starting values.
 
 - **Reference viewing position.** One real distance from the viewing spot is not yet recorded. It sets the scale of the whole prop model.
 - **Viewer spread.** Viewers in cars and on foot see different angles. The plan is to compute at the reference position, then check the nearest and farthest spots.
@@ -680,11 +706,12 @@ Ten gaps remain in stage 1, and the first one blocks realistic starting values.
 - **The arc.** The playbook reserves something for the peak that no other section gets (L1). T1 rewards matching the music section by section, but nothing yet rewards holding a look back.
 - **Texture and palette rules.** "Large props must never look solid" and "one colour scheme across the yard" are playbook rules with measurements in the review scripts. They are not yet axioms. Many past rejections were for texture, color, or the matrices and not for tracking. If the tally of rejection reasons confirms that, these are the first axioms to add.
 - **Too few independent comparisons.** The existing version pairs can check the tracking terms but cannot fit their weights.
+- **One target for fullness.** g full assumes a single ratio between visual and musical fullness holds across looks. A display of solid fills and a display of sparse sparkles may need different targets. If so, lit area should be measured as the share of a prop's extent that is covered, not the share of its pixels.
 - **Identity.** The playbook's L0 (imagery, signature looks, lyrics) is outside the theory. It stays a human or planning decision.
 - **Preview against lights.** The defaults are fitted to preview judgments. The preview does not show absolute brightness or glare, so the brightness exponents and the salience limit are the least certain values until the refinement pass.
 - **One viewer.** The first defaults are fitted to one person's judgments. Other viewers may weigh the terms differently, so later fits should pool more people.
 
-No further revision of these axioms is planned until the scoring mode has run on at least one real song. Three formulas in earlier revisions contradicted the document's own examples, and each would have been caught by running it.
+No further revision of these axioms is planned until the scoring mode has run on at least one real song. Three formulas in earlier revisions contradicted the document's own examples, and each would have been caught by running it. Revision 6 closes the last findings from the review of revision 5, and each of its changed formulas was run on toy numbers before it was written down. It has still not been run on a real song.
 
 The remaining stages build on these axioms:
 
@@ -709,6 +736,7 @@ These sources back the published starting values and the mapping directions.
 - [ITU-R BT.1359-1](https://www.itu.int/dms_pubrec/itu-r/rec/bt/R-REC-BT.1359-1-199811-I!!PDF-E.pdf): detection thresholds for sound and picture timing (M2).
 - [Spence, 2011](https://www.doi.org/10.3758/S13414-010-0073-7): crossmodal links between pitch and elevation, size, and brightness (M3).
 - [Plomp and Levelt, 1965](https://www.mpi.nl/publications/item66382/tonal-consonance-and-critical-bandwidth): roughness and critical bandwidth (M5).
+- [ITU-R BS.1770](https://www.itu.int/rec/R-REC-BS.1770): the K-weighting used for layer shares (T1).
 - [Krumhansl and Kessler, 1982](https://static1.squarespace.com/static/61509123dbba3159acb3709f/t/615093380580ec0880020ca5/1380667475029/KrumhanslKessler1982TracingPerceviedTonalOrg-SpatialRep-Keys.pdf): key profiles for harmonic distance (M5).
 - [Schoeffler and others, 2013](https://archives.ismir.net/ismir2013/paper/000059.pdf): summary of Huron's finding that listeners count up to three concurrent voices (L1).
 - [Siedenburg and others, 2021](https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2021.608684/full): voice tracking degrades less with more voices when timbres differ (L1).

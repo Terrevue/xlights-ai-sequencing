@@ -2,7 +2,7 @@
 
 Draft for review. Nothing in this folder is implemented as specified. Each stage file says which existing scripts already cover part of it.
 
-These drafts turn the stage 1 axioms (`../Light sequencing theory stage 1 axioms.md`, revision 5) into buildable specifications. They exist to settle interfaces and scope before code is written, so that work on different stages does not drift apart.
+These drafts turn the stage 1 axioms (`../Light sequencing theory stage 1 axioms.md`, revision 6) into buildable specifications. They exist to settle interfaces and scope before code is written, so that work on different stages does not drift apart.
 
 ## What each stage does
 
@@ -64,7 +64,9 @@ These are the places where a reasonable reading of stage 1 leads to the wrong bu
 8. **A prop carries a stack.** A background layer and often a highlight on top. When a highlight leaves, the prop drops to its background. It does not go dark while the bed still plays.
 9. **Intensity is relative.** Stopping the motion can be the most intense move in a song. Fullness (T1) counts level and lit area only. Every other kind of change is scored as impact (T2), in either direction.
 10. **Judgments are made on the xLights preview first.** The real lights are a refinement step.
-11. **Fullness counts every layer of the song.** A layer that is silent at that moment counts as 0. One instrument alone out of four gives a fullness near a quarter, not 1.
-12. **A node is not always a pixel.** A flood is one node with the output of many pixels, lighting a whole wall.
-13. **Version order is not verdict order.** A later version is not always the approved one. Pairs carry explicit labels.
-14. **The numbers are flags.** As in the playbook, every score points at a passage to look at. None of them proves that a sequence looks good.
+11. **Fullness counts every layer of the song, weighted by its share of the song's sound.** A layer that is silent at that moment counts as 0. One instrument alone gives a fullness equal to its own share, not 1. Splitting a layer in two must not change fullness while both play.
+12. **Musical channels are on fixed scales.** Nothing in the musical state is ranked against the song's own range. Only T2's range compensation η brings a quiet song up toward a loud one, and only part of the way.
+13. **Visual fullness has a target below 1.** A display that reads as full is rarely a solid fill. T1 compares the lights with g full × musical fullness.
+14. **A node is not always a pixel.** A flood is one node with the output of many pixels, lighting a whole wall.
+15. **Version order is not verdict order.** A later version is not always the approved one. Pairs carry explicit labels.
+16. **The numbers are flags.** As in the playbook, every score points at a passage to look at. None of them proves that a sequence looks good.

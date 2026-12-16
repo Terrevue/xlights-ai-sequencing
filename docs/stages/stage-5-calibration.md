@@ -10,7 +10,7 @@ The blocks are ordered by how cheap their data is, not by their place in the the
 
 | Order | Block | Fits | Data | Needs the real lights |
 | --- | --- | --- | --- | --- |
-| 1 | Tracking check, and two provisional values | Nothing fitted yet. Sets S max and g imp provisionally | Labeled version pairs already in hand | No |
+| 1 | Tracking check, and four provisional values | Nothing fitted yet. Sets S max, g full, g imp, and η provisionally | Labeled version pairs and approved sequences already in hand | No |
 | 2 | Importance | b₁, b₂, W | Section naming and taps on three songs | No |
 | 3 | Tension | a₁ to a₄ | Slider ratings on three songs | No |
 | 4 | Casting | λ, g, w φ, w θ, w₁ to w₆ | Paired clips on the xLights preview | No |
@@ -75,7 +75,7 @@ Fitting begins when pairs exist for enough songs that no two songs supply most o
 
 ## Method per block
 
-1. **Tracking check.** Score every version of every song. For each term, report the per-song share of labeled pairs where the approved version scores better, using only pairs coded for a reason that term measures. Report the two halves of T2 separately, against the "too busy" and "too flat" notes. Set the provisional salience limit to the highest salience any approved version sustains on any prop, and the provisional impact gain to the level approved versions reach at their songs' biggest moments. Tally the rejection reasons across all pairs.
+1. **Tracking check.** Score every version of every song. For each term, report the per-song share of labeled pairs where the approved version scores better, using only pairs coded for a reason that term measures. Report the two halves of T2 separately, against the "too busy" and "too flat" notes. Set the provisional salience limit to the highest salience any approved version sustains on any prop, and the provisional impact gain to the level approved versions reach at their songs' biggest moments. Set the provisional fullness gain to the visual fullness approved versions reach in their fullest sections, divided by the musical fullness there, and report how much it varies between songs. Estimate η from the approved versions of the quietest and loudest songs in hand. With few songs that estimate is rough, and the report says so. Tally the rejection reasons across all pairs.
 2. **Importance.** Fit b₁ and b₂ by maximizing how often the top-prominence layer is the named part. Then check the event ranking against the taps and adjust W.
 3. **Tension.** Linear regression of the slider on the four components, per rater, with a short lag allowed for reaction time.
 4. **Casting.** First compute all casting terms on the comparison set and measure how they move together. Keep one term from any set that moves as one. Fit the rest by logistic regression.
